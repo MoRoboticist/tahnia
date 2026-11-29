@@ -72,6 +72,16 @@ Go to **Sign in**, enter your email, open the link **in the same browser**, and 
 Anthropic, Resend, Inngest and the webhook secrets aren't used until later milestones.
 Payment and gift providers stay on `mock`.
 
+## Deploying on Vercel
+
+1. Import `MoRoboticist/tahnia` in Vercel (default settings). Every push to `main` deploys production; other branches get preview URLs.
+2. **Settings → Environment Variables:** add the same Supabase values as `.env.local`
+   (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`)
+   and optionally `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY`. Redeploy after adding them.
+3. **Supabase → Authentication → URL Configuration:** set Site URL to your Vercel address
+   (for example `https://tahnia.vercel.app`) and add these redirect URLs:
+   `https://tahnia.vercel.app/**` and `https://*-<your-vercel-team>.vercel.app/**` (previews), and keep `http://localhost:3000/**`.
+
 ## Commands
 
 | Command | What it does |

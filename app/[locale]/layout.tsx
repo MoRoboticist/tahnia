@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { dirFor, routing } from "@/i18n/routing";
 import { PostHogProvider } from "@/lib/analytics/posthog";
+import { appUrl } from "@/lib/env";
 import "../globals.css";
 
 const readexPro = Readex_Pro({
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     title: t("title"),
     description: t("description"),
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+    metadataBase: new URL(appUrl()),
     alternates: { languages: { en: "/en", ar: "/ar" } },
   };
 }

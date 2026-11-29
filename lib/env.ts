@@ -48,6 +48,29 @@ export function supabasePublicEnv(): { url: string; anonKey: string } | null {
   return { url, anonKey };
 }
 
+/**
+ * The site's public address: NEXT_PUBLIC_APP_URL if set, otherwise Vercel's
+ * production domain, otherwise localhost.
+ */
 export function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (configured) return configured.replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
+
+/**
+ * The address the current request came in on (works on localhost, the Vercel
+ * production domain and every preview URL). Sign-in links must return to the same
+ * address, because the sign-in cookie is tied to it. Supabase only redirects to
+ * URLs on its allow list, so a forged Host header can't send users elsewhere.
+ */
+export function originFromHeaders(headers: Headers): string {
+  const host = headers.get("x-forwarded-host") ?? headers.get("host");
+  if (!host) return appUrl();
+  const proto =
+    headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ??
+    (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+  return `${proto}://${host}`;
 }

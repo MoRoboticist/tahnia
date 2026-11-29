@@ -1,10 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
-import { appUrl, supabasePublicEnv } from "@/lib/env";
+import { originFromHeaders, supabasePublicEnv } from "@/lib/env";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,9 +19,10 @@ function readLocale(formData: FormData): Locale {
   return typeof value === "string" && hasLocale(routing.locales, value) ? value : routing.defaultLocale;
 }
 
-function callbackUrl(locale: Locale, next: FormDataEntryValue | null) {
+async function callbackUrl(locale: Locale, next: FormDataEntryValue | null) {
   const target = safeNextPath(typeof next === "string" ? next : null, locale);
-  return `${appUrl()}/auth/callback?next=${encodeURIComponent(target)}&locale=${locale}`;
+  const origin = originFromHeaders(await headers());
+  return `${origin}/auth/callback?next=${encodeURIComponent(target)}&locale=${locale}`;
 }
 
 export async function signInWithEmail(
@@ -36,7 +38,7 @@ export async function signInWithEmail(
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data,
     options: {
-      emailRedirectTo: callbackUrl(locale, formData.get("next")),
+      emailRedirectTo: await callbackUrl(locale, formData.get("next")),
       shouldCreateUser: true,
       data: { locale },
     },
@@ -52,7 +54,7 @@ export async function signInWithGoogle(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callbackUrl(locale, formData.get("next")) },
+    options: { redirectTo: await callbackUrl(locale, formData.get("next")) },
   });
   if (error || !data.url) redirect(`/${locale}/signin?error=googleFailed`);
   redirect(data.url);
