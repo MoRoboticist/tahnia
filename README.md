@@ -8,7 +8,7 @@ UAE workplaces first. English and Arabic (right-to-left).
 - **Working rules:** [`CLAUDE.md`](CLAUDE.md)
 - **Decisions not covered by the brief:** [`docs/decisions.md`](docs/decisions.md)
 
-Current milestone: **M0, Foundations.**
+Current milestone: **M1, Boards and messages** (no money, no AI).
 
 ## Run it locally from scratch
 
@@ -98,7 +98,7 @@ also needs the `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secret
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | Generates Next.js route types, then runs `tsc` (strict) |
 | `pnpm test` | Vitest unit tests (plus database tests when `TEST_DATABASE_URL` is set) |
-| `pnpm test:e2e` | Playwright tests at 360 px in English and Arabic (starts the dev server if needed) |
+| `pnpm test:e2e` | Playwright tests at 360 px in English and Arabic (starts the dev server if needed). The main-flow test needs `E2E_TEST_AUTH=1` and the test database (below) |
 | `pnpm db:generate` | Generates a new SQL migration after you change `lib/db/schema.ts` |
 | `pnpm db:migrate` | Applies migrations in `drizzle/` to `DATABASE_URL` |
 | `pnpm db:seed` | Demo data |
@@ -118,6 +118,25 @@ TEST_DATABASE_URL=postgres://localhost/tahnia_test pnpm test
 ```
 
 CI runs these on every push.
+
+### End-to-end tests with a test database
+
+The main-flow test signs in with a test-only route and jumps past the reveal time. Both only work
+with `E2E_TEST_AUTH=1`, on the throwaway database above (never on Vercel or your Supabase project):
+
+```bash
+DATABASE_URL=postgres://localhost/tahnia_test E2E_TEST_AUTH=1 pnpm dev
+```
+```bash
+E2E_TEST_AUTH=1 PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm test:e2e
+```
+
+### Email and background jobs
+
+- **Email:** without `RESEND_API_KEY`, emails go to a test outbox. In development you can read it at
+  <http://localhost:3000/dev/outbox>.
+- **Background jobs:** Inngest closes and reveals boards on time. Locally run `npx inngest-cli@latest dev`
+  and set `INNGEST_DEV=1`. Without Inngest, boards still change status whenever someone opens them.
 
 ## How the code is organised
 
