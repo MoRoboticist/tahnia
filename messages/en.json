@@ -50,11 +50,11 @@
     "footer": "Made in the UAE"
   },
   "signin": {
-    "title": "Sign in to Tahnia",
-    "subtitle": "Organisers and company admins sign in here. Adding a message to a board doesn’t need an account.",
+    "title": "Sign in or create your account",
+    "subtitle": "It's the same step. New to Tahnia? Your account is created the first time you sign in.",
     "emailLabel": "Work email",
     "emailPlaceholder": "you@company.ae",
-    "sendLink": "Email me a sign-in link",
+    "sendLink": "Continue with email",
     "sending": "Sending…",
     "or": "or",
     "google": "Continue with Google",
@@ -77,6 +77,21 @@
         "invalidCredentials": "That email and password don't match a test account.",
         "notConfigured": "Password sign-in isn't turned on."
       }
+    },
+    "linkHint": "We'll email you a secure sign-in link. No password to remember.",
+    "checkEmailTip": "Can't find it? Check your spam folder, and open the link in this same browser.",
+    "methodLabel": "How do you want to sign in?",
+    "tabs": {
+      "link": "Email link",
+      "password": "Password"
+    },
+    "contributorNote": "Just adding a message to a board? You don't need an account. Open the link you were sent.",
+    "panel": {
+      "title": "Celebrate someone together",
+      "one": "One link for the whole team, no sign-up for colleagues",
+      "two": "Messages, photos, videos and voice notes on one board",
+      "three": "Revealed on the day, in English or Arabic",
+      "sample1": "Four brilliant years, Sara. The Expo project wouldn't have happened without you!"
     }
   },
   "app": {

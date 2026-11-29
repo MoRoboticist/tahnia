@@ -2,10 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { MailCheck } from "lucide-react";
+import { KeyRound, Mail, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import {
   signInWithEmail,
   signInWithGoogle,
@@ -20,22 +21,88 @@ const knownErrors = ["invalidEmail", "sendFailed", "googleFailed", "callbackFail
 type ErrorCode = (typeof knownErrors)[number];
 const isErrorCode = (v: unknown): v is ErrorCode => knownErrors.includes(v as ErrorCode);
 
+/**
+ * Sign in or create an account: they're the same step with a magic link or Google.
+ * When test accounts are switched on (ENABLE_PASSWORD_SIGNIN=1), a Password tab appears.
+ */
 export function SignInForm({ next, initialError, passwordEnabled = false }: Props) {
   const t = useTranslations("signin");
+  const [tab, setTab] = useState<"link" | "password">("link");
+
+  return (
+    <div className="flex flex-col gap-5">
+      {passwordEnabled ? (
+        <div role="tablist" aria-label={t("methodLabel")} className="grid grid-cols-2 gap-1 rounded-full bg-cream-50 p-1">
+          {(["link", "password"] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              aria-controls={`signin-${key}`}
+              onClick={() => setTab(key)}
+              className={cn(
+                "flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold",
+                tab === key ? "bg-white text-ink-900 shadow-sm" : "text-ink-600",
+              )}
+              data-testid={`tab-${key}`}
+            >
+              {key === "link" ? <Mail aria-hidden className="size-4" /> : <KeyRound aria-hidden className="size-4" />}
+              {key === "link" ? t("tabs.link") : t("tabs.password")}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {tab === "link" ? (
+        <div id="signin-link" role={passwordEnabled ? "tabpanel" : undefined} className="flex flex-col gap-5">
+          <MagicLinkForm next={next} initialError={initialError} />
+          <div className="flex items-center gap-3 text-sm text-ink-600" aria-hidden>
+            <span className="h-px flex-1 bg-border" />
+            {t("or")}
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <GoogleForm next={next} />
+        </div>
+      ) : (
+        <div id="signin-password" role="tabpanel">
+          <PasswordForm next={next} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HiddenFields({ next }: { next?: string }) {
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState<EmailSignInState, FormData>(signInWithEmail, {
-    status: "idle",
-  });
+  return (
+    <>
+      <input type="hidden" name="locale" value={locale} />
+      {next ? <input type="hidden" name="next" value={next} /> : null}
+    </>
+  );
+}
+
+function ErrorMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert" className="rounded-input bg-danger-600/10 px-3 py-2 text-sm text-danger-600">
+      {children}
+    </p>
+  );
+}
+
+function MagicLinkForm({ next, initialError }: { next?: string; initialError?: string }) {
+  const t = useTranslations("signin");
+  const [state, formAction, pending] = useActionState<EmailSignInState, FormData>(signInWithEmail, { status: "idle" });
   const [dismissedSent, setDismissedSent] = useState(false);
 
   if (state.status === "sent" && !dismissedSent) {
     return (
-      <div className="flex flex-col items-center gap-3 text-center" role="status">
+      <div className="flex flex-col items-center gap-3 rounded-card bg-cream-50 p-5 text-center" role="status">
         <MailCheck aria-hidden className="size-10 text-teal-600" />
         <h2 className="text-lg font-semibold">{t("checkEmailTitle")}</h2>
-        <p className="text-ink-600">
-          {t("checkEmailBody", { email: state.email })}
-        </p>
+        <p className="text-ink-600">{t("checkEmailBody", { email: state.email })}</p>
+        <p className="text-sm text-ink-600">{t("checkEmailTip")}</p>
         <Button variant="ghost" onClick={() => setDismissedSent(true)}>
           {t("useAnotherEmail")}
         </Button>
@@ -44,83 +111,62 @@ export function SignInForm({ next, initialError, passwordEnabled = false }: Prop
   }
 
   const errorCode = state.status === "error" ? state.code : isErrorCode(initialError) ? initialError : null;
-
   return (
-    <div className="flex flex-col gap-6">
-      {errorCode ? (
-        <p role="alert" className="rounded-input bg-danger-600/10 px-3 py-2 text-sm text-danger-600">
-          {t(`errors.${errorCode}`)}
-        </p>
-      ) : null}
+    <form action={formAction} className="flex flex-col gap-3" noValidate>
+      <HiddenFields next={next} />
+      {errorCode ? <ErrorMessage>{t(`errors.${errorCode}`)}</ErrorMessage> : null}
+      <Label htmlFor="email">{t("emailLabel")}</Label>
+      <Input
+        id="email"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        dir="ltr"
+        required
+        placeholder={t("emailPlaceholder")}
+        aria-invalid={errorCode === "invalidEmail" || undefined}
+      />
+      <Button type="submit" disabled={pending}>
+        {pending ? t("sending") : t("sendLink")}
+      </Button>
+      <p className="text-sm text-ink-600">{t("linkHint")}</p>
+    </form>
+  );
+}
 
-      <form action={formAction} className="flex flex-col gap-3" noValidate>
-        <input type="hidden" name="locale" value={locale} />
-        {next ? <input type="hidden" name="next" value={next} /> : null}
-        <Label htmlFor="email">{t("emailLabel")}</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          dir="ltr"
-          required
-          placeholder={t("emailPlaceholder")}
-          aria-invalid={errorCode === "invalidEmail" || undefined}
-        />
-        <Button type="submit" disabled={pending}>
-          {pending ? t("sending") : t("sendLink")}
-        </Button>
-      </form>
-
-      <div className="flex items-center gap-3 text-sm text-ink-600" aria-hidden>
-        <span className="h-px flex-1 bg-border" />
-        {t("or")}
-        <span className="h-px flex-1 bg-border" />
-      </div>
-
-      <form action={signInWithGoogle}>
-        <input type="hidden" name="locale" value={locale} />
-        {next ? <input type="hidden" name="next" value={next} /> : null}
-        <Button type="submit" variant="secondary" className="w-full">
-          <GoogleIcon />
-          {t("google")}
-        </Button>
-      </form>
-
-      {passwordEnabled ? <PasswordSignIn next={next} /> : null}
-    </div>
+function GoogleForm({ next }: { next?: string }) {
+  const t = useTranslations("signin");
+  return (
+    <form action={signInWithGoogle}>
+      <HiddenFields next={next} />
+      <Button type="submit" variant="secondary" className="w-full">
+        <GoogleIcon />
+        {t("google")}
+      </Button>
+    </form>
   );
 }
 
 /** Test accounts only: shown when ENABLE_PASSWORD_SIGNIN=1. */
-function PasswordSignIn({ next }: { next?: string }) {
+function PasswordForm({ next }: { next?: string }) {
   const t = useTranslations("signin");
-  const locale = useLocale();
   const [state, formAction, pending] = useActionState<PasswordSignInState, FormData>(signInWithPassword, {
     status: "idle",
   });
   return (
-    <details className="rounded-input border border-dashed p-3" open={state.status === "error"}>
-      <summary className="cursor-pointer text-sm font-semibold text-ink-600">{t("password.title")}</summary>
-      <form action={formAction} className="mt-3 flex flex-col gap-3" noValidate>
-        <input type="hidden" name="locale" value={locale} />
-        {next ? <input type="hidden" name="next" value={next} /> : null}
-        <p className="text-sm text-ink-600">{t("password.hint")}</p>
-        {state.status === "error" ? (
-          <p role="alert" className="rounded-input bg-danger-600/10 px-3 py-2 text-sm text-danger-600">
-            {t(`password.errors.${state.code}`)}
-          </p>
-        ) : null}
-        <Label htmlFor="pw-email">{t("emailLabel")}</Label>
-        <Input id="pw-email" name="email" type="email" inputMode="email" autoComplete="username" dir="ltr" required />
-        <Label htmlFor="pw-password">{t("password.label")}</Label>
-        <Input id="pw-password" name="password" type="password" autoComplete="current-password" dir="ltr" required />
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {t("password.submit")}
-        </Button>
-      </form>
-    </details>
+    <form action={formAction} className="flex flex-col gap-3" noValidate>
+      <HiddenFields next={next} />
+      <p className="text-sm text-ink-600">{t("password.hint")}</p>
+      {state.status === "error" ? <ErrorMessage>{t(`password.errors.${state.code}`)}</ErrorMessage> : null}
+      <Label htmlFor="pw-email">{t("emailLabel")}</Label>
+      <Input id="pw-email" name="email" type="email" inputMode="email" autoComplete="username" dir="ltr" required />
+      <Label htmlFor="pw-password">{t("password.label")}</Label>
+      <Input id="pw-password" name="password" type="password" autoComplete="current-password" dir="ltr" required />
+      <Button type="submit" disabled={pending}>
+        {t("password.submit")}
+      </Button>
+    </form>
   );
 }
 
