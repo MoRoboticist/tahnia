@@ -343,7 +343,6 @@
   "reveal": {
     "comeBackTitle": "Something is waiting for you",
     "comeBackBody": "Come back on {date}.",
-    "comeBackHijri": "{date}",
     "openTitle": "For {name}",
     "openButton": "Open",
     "from": "{count, plural, =0 {From your colleagues} one {From # person} other {From # people}}",

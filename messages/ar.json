@@ -343,7 +343,6 @@
   "reveal": {
     "comeBackTitle": "هناك شيء بانتظارك",
     "comeBackBody": "عد في {date}.",
-    "comeBackHijri": "{date}",
     "openTitle": "إلى {name}",
     "openButton": "افتح",
     "from": "{count, plural, =0 {من زملائك} one {من شخص واحد} two {من شخصين} few {من # أشخاص} many {من # شخصاً} other {من # شخص}}",
