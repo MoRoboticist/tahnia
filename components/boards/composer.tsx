@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Camera, Mic, Square, Trash2, Video, X } from "lucide-react";
+import { Camera, Mic, Smile, Square, Trash2, Video, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +13,13 @@ import { rules } from "@/lib/config/rules";
 import type { MediaItem } from "@/lib/db/schema";
 import { createClient } from "@/lib/supabase/client";
 import { deletePostAction, prepareUploadsAction, submitPostAction } from "@/app/[locale]/b/[slug]/actions";
+import { gifPath, type GifResult } from "@/lib/gifs/giphy";
+import { GifPicker } from "./gif-picker";
 
-/** A media item in the composer: either already stored (editing) or a new file to upload. */
+/** A media item in the composer: already stored (editing), a new file to upload, or a GIF. */
 type Draft = {
   key: string;
-  kind: "photo" | "video" | "voice";
+  kind: "photo" | "video" | "voice" | "gif";
   previewUrl: string;
   mimeType: string;
   bytes: number;
@@ -27,6 +29,8 @@ type Draft = {
   alt: string;
   stored?: MediaItem;
   blob?: Blob;
+  /** A GIF picked from GIPHY: saved as-is, nothing to upload. */
+  gif?: MediaItem;
 };
 
 export type ComposerPost = {
@@ -111,6 +115,7 @@ export function Composer({ slug, locale, existing }: Props) {
   const [busy, setBusy] = useState<null | "preparing" | "uploading" | "posting">(null);
   const [recording, setRecording] = useState<{ seconds: number } | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const [gifOpen, setGifOpen] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
 
@@ -144,6 +149,12 @@ export function Composer({ slug, locale, existing }: Props) {
     } finally {
       setBusy(null);
     }
+  }
+
+  function addGif(gif: GifResult) {
+    setGifOpen(false);
+    const item: MediaItem = { kind: "gif", path: gifPath(gif.id), mimeType: "image/webp", bytes: 1, width: gif.width, height: gif.height, alt: gif.title || undefined };
+    setDrafts((d) => [...d, { key: crypto.randomUUID(), kind: "gif", previewUrl: gif.previewUrl, mimeType: "image/webp", bytes: 1, width: gif.width, height: gif.height, alt: gif.title, gif: item }]);
   }
 
   async function addVideo(file: File) {
@@ -217,7 +228,7 @@ export function Composer({ slug, locale, existing }: Props) {
         setBusy("uploading");
         const prep = await prepareUploadsAction(
           slug,
-          fresh.map((d) => ({ kind: d.kind, mimeType: d.mimeType, bytes: d.bytes, durationSeconds: d.durationSeconds })),
+          fresh.map((d) => ({ kind: d.kind as "photo" | "video" | "voice", mimeType: d.mimeType, bytes: d.bytes, durationSeconds: d.durationSeconds })),
         );
         if (!prep.ok) return setError(err(prep.error));
         const storage = createClient().storage.from("board-media");
@@ -235,7 +246,7 @@ export function Composer({ slug, locale, existing }: Props) {
       setBusy("posting");
       const kept = drafts.filter((d) => d.stored).map((d) => ({ ...d.stored!, alt: d.alt || undefined }));
       let next = 0;
-      const media = drafts.map((d) => (d.stored ? kept.shift()! : uploaded[next++]!));
+      const media = drafts.map((d) => (d.stored ? kept.shift()! : d.gif ? d.gif : uploaded[next++]!));
       const result = await submitPostAction(slug, locale, existing?.id ?? null, {
         authorName: name,
         authorEmail: email,
@@ -292,7 +303,7 @@ export function Composer({ slug, locale, existing }: Props) {
             {drafts.map((d) => (
               <li key={d.key} className="flex flex-col gap-2 rounded-card border bg-white p-3">
                 <div className="flex items-start gap-3">
-                  {d.kind === "photo" && d.previewUrl ? (
+                  {(d.kind === "photo" || d.kind === "gif") && d.previewUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- local preview of an unsaved file
                     <img src={d.previewUrl} alt="" className="size-20 rounded-input object-cover" />
                   ) : d.kind === "video" ? (
@@ -322,6 +333,10 @@ export function Composer({ slug, locale, existing }: Props) {
             <Video aria-hidden className="size-4" />
             {t("addVideo")}
           </Button>
+          <Button type="button" variant="secondary" size="sm" disabled={full || !!busy || !!recording} onClick={() => setGifOpen((o) => !o)} aria-expanded={gifOpen} data-testid="add-gif">
+            <Smile aria-hidden className="size-4" />
+            {t("addGif")}
+          </Button>
           {recording ? (
             <Button type="button" variant="primary" size="sm" onClick={() => recorderRef.current?.stop()}>
               <Square aria-hidden className="size-4" />
@@ -334,6 +349,7 @@ export function Composer({ slug, locale, existing }: Props) {
             </Button>
           )}
         </div>
+        {gifOpen ? <GifPicker onPick={addGif} onClose={() => setGifOpen(false)} /> : null}
       </div>
 
       <Field id="language" label={t("language")}>

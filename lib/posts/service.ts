@@ -11,6 +11,7 @@ import { hashToken } from "@/lib/security/tokens";
 import { supabasePublicEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/server";
 import { MEDIA_BUCKET } from "@/lib/media/storage";
+import { gifIdFromPath, gifUrl } from "@/lib/gifs/giphy";
 import { checkMedia, extensionFor, mediaPathPrefix, mediaRequestSchema, type MediaError, type MediaRequest } from "./media";
 
 /**
@@ -47,12 +48,22 @@ export type VisiblePost = Pick<Post, "id" | "authorName" | "body" | "language" |
 /** Signed, time-limited URLs for media (brief → Security). */
 export async function signMedia(items: MediaItem[], expiresInSeconds = 60 * 60): Promise<(MediaItem & { url: string | null })[]> {
   if (items.length === 0) return [];
-  if (!supabasePublicEnv()) return items.map((m) => ({ ...m, url: null }));
-  const { data } = await createAdminClient()
-    .storage.from(MEDIA_BUCKET)
-    .createSignedUrls(items.map((m) => m.path), expiresInSeconds);
-  const byPath = new Map((data ?? []).map((d) => [d.path, d.signedUrl]));
-  return items.map((m) => ({ ...m, url: byPath.get(m.path) ?? null }));
+  // GIFs are shown from GIPHY by ID; only uploaded files need signed URLs.
+  const stored = items.filter((m) => m.kind !== "gif");
+  let byPath = new Map<string, string>();
+  if (stored.length > 0 && supabasePublicEnv()) {
+    const { data } = await createAdminClient()
+      .storage.from(MEDIA_BUCKET)
+      .createSignedUrls(stored.map((m) => m.path), expiresInSeconds);
+    byPath = new Map((data ?? []).flatMap((d) => (d.path && d.signedUrl ? [[d.path, d.signedUrl] as const] : [])));
+  }
+  return items.map((m) => {
+    if (m.kind === "gif") {
+      const id = gifIdFromPath(m.path);
+      return { ...m, url: id ? gifUrl(id) : null };
+    }
+    return { ...m, url: byPath.get(m.path) ?? null };
+  });
 }
 
 /**
@@ -131,7 +142,7 @@ export async function prepareUploads(board: Board, items: MediaRequest[]): Promi
 // ---------------------------------------------------------------------------
 
 const mediaItemSchema = z.object({
-  kind: z.enum(["photo", "video", "voice"]),
+  kind: z.enum(["photo", "video", "voice", "gif"]),
   path: z.string(),
   mimeType: z.string(),
   bytes: z.number().int().positive(),
@@ -178,9 +189,14 @@ function validate(board: Board, input: PostInput) {
   if (!values.body && values.media.length === 0) return { ok: false as const, error: "empty" as PostError };
   const prefix = mediaPathPrefix(board.id);
   const pathOk = values.media.every((m) =>
-    new RegExp(`^${prefix}[0-9a-f-]{36}\\.[a-z0-9]{2,5}$`).test(m.path),
+    m.kind === "gif"
+      ? gifIdFromPath(m.path) !== null
+      : new RegExp(`^${prefix}[0-9a-f-]{36}\\.[a-z0-9]{2,5}$`).test(m.path),
   );
-  if (!pathOk || checkMedia(values.media)) return { ok: false as const, error: "badMedia" as PostError };
+  const uploads = values.media.filter((m) => m.kind !== "gif") as MediaRequest[];
+  if (!pathOk || checkMedia(uploads) || values.media.length > rules.media.maxItemsPerPost) {
+    return { ok: false as const, error: "badMedia" as PostError };
+  }
   return { ok: true as const, values };
 }
 

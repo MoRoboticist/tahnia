@@ -286,7 +286,7 @@ export function BoardForm({ action, defaults, submitLabel, suggestTitle = false 
         </label>
 
         <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton pendingLabel={t("saving")}>{submitLabel}</SubmitButton>
+          <SubmitButton pendingLabel={t("saving")} data-testid="board-save">{submitLabel}</SubmitButton>
           {state.saved ? (
             <span role="status" className="text-sm font-semibold text-teal-600">
               {t("saved")}

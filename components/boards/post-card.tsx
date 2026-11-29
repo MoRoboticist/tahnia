@@ -38,6 +38,20 @@ export function PostCard({
           />
         ))}
       {post.media
+        .filter((m) => m.kind === "gif" && m.url)
+        .map((m) => (
+          // eslint-disable-next-line @next/next/no-img-element -- animated GIF from GIPHY
+          <img
+            key={m.path}
+            src={m.url!}
+            alt={m.alt || t("gifBy", { name: post.authorName })}
+            loading="lazy"
+            width={m.width}
+            height={m.height}
+            className="h-auto w-full rounded-card"
+          />
+        ))}
+      {post.media
         .filter((m) => m.kind === "video" && m.url)
         .map((m) => (
           <video

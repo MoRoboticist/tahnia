@@ -59,3 +59,6 @@ Record every decision not covered by docs/brief.md: date, decision, reason, how 
 | 2026-11-29 | Until Resend is set up, Supabase's "Confirm email" can be switched off so new accounts work straight away; switch it back on before launch | Supabase's built-in email only sends a few emails per hour | Supabase → Authentication → Sign In / Providers → Email → Confirm email |
 | 2026-11-29 | "Forgot password" always says the email was sent, whether or not an account exists | Doesn't reveal who has an account | — |
 | 2026-11-29 | Gift pot (M3) is built before AI (M2) | Founder decision; brief updated | — |
+| 2026-11-29 | GIFs come from GIPHY, searched through our own `/api/gifs` with rating `g` (workplace-safe) and the board's language; posts store only `giphy:<id>` and the image is shown from GIPHY's CDN | Founder decision; keeps the key private, enforces the rating, and stops posts pointing at other sites | `lib/gifs/giphy.ts` |
+| 2026-11-29 | GIFs count towards the 3 media items per post and aren't run through the text safety check (GIPHY's rating filter is the check) | Same media limit as photos; AI image checks arrive in M2 | Add GIFs to `moderateContent` in M2 |
+| 2026-11-29 | The GIF picker shows a text "Powered by GIPHY" label | GIPHY's terms require attribution; their official logo image can replace it | Swap in GIPHY's attribution mark |

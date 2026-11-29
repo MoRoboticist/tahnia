@@ -302,7 +302,8 @@
     "notFoundBody": "This link doesn't work. It may have been mistyped, or the board was cancelled or deleted.",
     "playVoice": "Voice note from {name}",
     "photoBy": "Photo from {name}",
-    "videoBy": "Video from {name}"
+    "videoBy": "Video from {name}",
+    "gifBy": "GIF from {name}"
   },
   "composer": {
     "title": "Your message for {name}",
@@ -323,7 +324,7 @@
     "recordVoice": "Voice note",
     "stopRecording": "Stop ({seconds}s)",
     "remove": "Remove",
-    "mediaHint": "Up to 3: photos, videos up to 60 seconds, voice notes up to 60 seconds.",
+    "mediaHint": "Up to 3: photos, GIFs, videos up to 60 seconds, voice notes up to 60 seconds.",
     "altLabel": "Describe the photo (helps people using screen readers)",
     "preparing": "Preparing…",
     "uploading": "Uploading…",
@@ -353,6 +354,17 @@
       "uploadFailed": "The upload didn't finish. Check your connection and try again.",
       "micDenied": "We couldn't use your microphone. Check your browser's permissions.",
       "invalid": "Something went wrong. Please try again."
+    },
+    "addGif": "GIF",
+    "gifs": {
+      "search": "Search GIFs",
+      "close": "Close GIFs",
+      "loading": "Loading GIFs…",
+      "none": "No GIFs found. Try another word.",
+      "unavailable": "GIFs aren't available yet.",
+      "error": "GIFs couldn't load. Try again.",
+      "gif": "GIF",
+      "poweredBy": "Powered by GIPHY"
     }
   },
   "emails": {

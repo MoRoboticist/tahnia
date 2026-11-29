@@ -229,7 +229,8 @@ export const boardOrganisers = pgTable(
 );
 
 export type MediaItem = {
-  kind: "photo" | "video" | "voice";
+  kind: "photo" | "video" | "voice" | "gif";
+  /** Storage path, or "giphy:<id>" for GIFs (shown from GIPHY, not stored by us). */
   path: string;
   mimeType: string;
   bytes: number;

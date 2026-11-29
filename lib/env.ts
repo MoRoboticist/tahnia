@@ -25,6 +25,7 @@ const serverSchema = z.object({
   NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
   PAYMENT_WEBHOOK_SECRET: z.string().optional(),
   GIFT_WEBHOOK_SECRET: z.string().optional(),
+  GIPHY_API_KEY: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;

@@ -16,7 +16,7 @@ describe("message files", () => {
   it("have Arabic text (not English placeholders) in ar.json", () => {
     // Values that are meant to be non-Arabic: the switch to English, the English
     // language name and an example email address.
-    const allowed = new Set(["common.languageSwitch.switchTo", "boardForm.en", "composer.en", "signin.emailPlaceholder"]);
+    const allowed = new Set(["common.languageSwitch.switchTo", "boardForm.en", "composer.en", "composer.gifs.poweredBy", "signin.emailPlaceholder"]);
     const flat = (o: object, prefix = ""): [string, string][] =>
       Object.entries(o).flatMap(([k, v]) =>
         typeof v === "object" ? flat(v, `${prefix}${k}.`) : [[`${prefix}${k}`, String(v)] as [string, string]],
