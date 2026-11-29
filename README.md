@@ -82,6 +82,13 @@ Payment and gift providers stay on `mock`.
    (for example `https://tahnia.vercel.app`) and add these redirect URLs:
    `https://tahnia.vercel.app/**` and `https://*-<your-vercel-team>.vercel.app/**` (previews), and keep `http://localhost:3000/**`.
 
+### Database on Supabase (no local setup needed)
+
+The **Database** GitHub Action applies `drizzle/` migrations to the database in the `DATABASE_URL`
+repository secret (Settings → Secrets and variables → Actions). It runs by itself when migrations change
+on `main`. To run it by hand or load the demo data: **Actions → Database → Run workflow**. The demo data
+also needs the `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets.
+
 ## Commands
 
 | Command | What it does |
