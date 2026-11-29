@@ -22,6 +22,13 @@
       "when": 1795943688108,
       "tag": "0002_board_publish_and_reveal",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795944112299,
+      "tag": "0003_media_bucket",
+      "breakpoints": true
     }
   ]
 }
