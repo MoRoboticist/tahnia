@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { updateSession } from "@/lib/supabase/proxy";
+import { TEST_AUTH_COOKIE, testAuthEnabled } from "@/lib/auth/test-auth";
 
 const intlProxy = createMiddleware(routing);
 
@@ -14,7 +15,8 @@ export default async function proxy(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl;
   const match = pathname.match(PROTECTED);
-  if (match && !signedIn) {
+  const testSignedIn = testAuthEnabled() && Boolean(request.cookies.get(TEST_AUTH_COOKIE)?.value);
+  if (match && !signedIn && !testSignedIn) {
     const url = new URL(`/${match[1]}/signin`, request.url);
     url.searchParams.set("next", pathname + search);
     const redirect = NextResponse.redirect(url);

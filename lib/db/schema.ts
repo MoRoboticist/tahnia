@@ -189,10 +189,15 @@ export const boards = pgTable(
     targetAmountFils: integer("target_amount_fils"),
     currency: currency(),
     culturalFilters: jsonb("cultural_filters").notNull().default({}),
+    /** When the link was first published (draft → collecting). */
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** Secret for the recipient's /r/[token] link, created at publish time. See docs/decisions.md. */
+    recipientToken: text("recipient_token"),
     ...timestamps,
   },
   (t) => [
     uniqueIndex("boards_slug_key").on(t.slug),
+    uniqueIndex("boards_recipient_token_key").on(t.recipientToken),
     index("boards_organiser_idx").on(t.organiserId),
     index("boards_company_idx").on(t.companyId),
     index("boards_status_idx").on(t.status),

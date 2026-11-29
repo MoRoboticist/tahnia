@@ -14,11 +14,16 @@ describe("message files", () => {
   });
 
   it("have Arabic text (not English placeholders) in ar.json", () => {
-    const flat = (o: object): string[] =>
-      Object.values(o).flatMap((v) => (typeof v === "object" ? flat(v) : [String(v)]));
-    const values = flat(ar);
-    const arabic = values.filter((v) => /[؀-ۿ]/.test(v));
-    // Allowed non-Arabic values: the language switch label, brand names and example email.
-    expect(values.length - arabic.length).toBeLessThanOrEqual(2);
+    // Values that are meant to be non-Arabic: the switch to English, the English
+    // language name and an example email address.
+    const allowed = new Set(["common.languageSwitch.switchTo", "boardForm.en", "signin.emailPlaceholder"]);
+    const flat = (o: object, prefix = ""): [string, string][] =>
+      Object.entries(o).flatMap(([k, v]) =>
+        typeof v === "object" ? flat(v, `${prefix}${k}.`) : [[`${prefix}${k}`, String(v)] as [string, string]],
+      );
+    const notArabic = flat(ar)
+      .filter(([key, value]) => !allowed.has(key) && !/[\u0600-\u06FF]/.test(value))
+      .map(([key]) => key);
+    expect(notArabic).toEqual([]);
   });
 });
