@@ -66,6 +66,13 @@ export function renderEmail(template: TemplateId, locale: "en" | "ar", data: Dat
         ...layout(locale, { heading: t("refund.heading"), body: t("refund.body", values), cta: t("refund.cta"), url: str("url"), note: t("refund.note"), footer: t("footer") }),
       };
     }
+    case "gift_code": {
+      const values = { code: str("code"), title: str("title") };
+      return {
+        subject: t("giftCode.subject", values),
+        ...layout(locale, { heading: t("giftCode.heading", values), body: t("giftCode.body", values), cta: t("giftCode.cta"), url: str("url"), note: t("giftCode.note"), footer: t("footer") }),
+      };
+    }
     default:
       throw new Error(`Email template "${template}" arrives in a later milestone.`);
   }

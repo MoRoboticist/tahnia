@@ -20,6 +20,10 @@ import { originFromHeaders } from "@/lib/env";
 import { formatDateTime, formatHijri } from "@/lib/format";
 import { isolate } from "@/lib/bidi";
 import { cancelBoardAction, closeBoardAction, publishBoardAction } from "../actions";
+import { getPotSummary, listContributionsForOrganiser } from "@/lib/gift-pot/service";
+import { getGiftOrder } from "@/lib/gift-pot/gifts";
+import { formatAed } from "@/lib/money";
+import { Gift, CheckCircle2 } from "lucide-react";
 
 /** Screen 5 — Board manage: preview/publish, share link, who posted, close, reveal link. */
 export default async function ManageBoardPage({ params, searchParams }: PageProps<"/[locale]/app/b/[id]">) {
@@ -38,6 +42,10 @@ export default async function ManageBoardPage({ params, searchParams }: PageProp
   }
   const { board } = loaded;
   const posts = await listPostsForOrganiser(id, user.id);
+  const pot = board.giftPotEnabled ? await getPotSummary(board) : null;
+  const payers = board.giftPotEnabled ? await listContributionsForOrganiser(id, user.id) : [];
+  const giftOrder = board.giftPotEnabled ? await getGiftOrder(board.id) : null;
+  const tPot = await getTranslations("managePot");
 
   const t = await getTranslations("manage");
   const tForm = await getTranslations("boardForm");
@@ -166,6 +174,51 @@ export default async function ManageBoardPage({ params, searchParams }: PageProp
             <div>
               <CopyButton value={recipientUrl} label={t("copy")} copiedLabel={t("copied")} variant="secondary" />
             </div>
+          </Card>
+        ) : null}
+
+        {pot ? (
+          <Card className="flex flex-col gap-3" data-testid="manage-pot">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <CardTitle>{tPot("title")}</CardTitle>
+                <CardDescription>{tPot("people", { count: pot.contributors })}</CardDescription>
+              </div>
+              <p className="text-xl font-bold" data-testid="manage-pot-total">
+                {formatAed(pot.totalFils, locale)}
+              </p>
+            </div>
+            {payers.length > 0 ? (
+              <ul className="flex flex-col divide-y">
+                {payers.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="flex items-center gap-2">
+                      <CheckCircle2 aria-hidden className={p.paid ? "size-4 text-teal-600" : "size-4 text-ink-600"} />
+                      <span dir="auto" className="font-semibold">
+                        {p.name}
+                      </span>
+                    </span>
+                    <span className="text-sm text-ink-600">
+                      {!p.paid ? tPot("refunded") : p.amountFils !== null ? formatAed(p.amountFils, locale) : tPot("paid")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="text-sm text-ink-600">{tPot("privacy")}</p>
+            {board.status === "closed" && !giftOrder ? (
+              <Button asChild>
+                <Link href={`/app/b/${board.id}/gift`} data-testid="choose-gift">
+                  <Gift aria-hidden className="size-4" />
+                  {tPot("chooseGift")}
+                </Link>
+              </Button>
+            ) : null}
+            {giftOrder ? (
+              <p className="rounded-input bg-cream-50 p-3 text-sm" data-testid="gift-status">
+                {giftOrder.payoutHold ? tPot("giftHeld") : tPot("giftReady", { amount: formatAed(giftOrder.amountFils, locale) })}
+              </p>
+            ) : null}
           </Card>
         ) : null}
 

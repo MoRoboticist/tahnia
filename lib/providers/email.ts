@@ -11,6 +11,7 @@ export const templateIds = [
   "occasion_draft",
   "payout_held",
   "refund",
+  "gift_code",
 ] as const;
 
 export type TemplateId = (typeof templateIds)[number];

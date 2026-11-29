@@ -123,3 +123,18 @@ export async function sendRefundEmail(contributionId: string) {
     console.error("refund email failed", e instanceof Error ? e.message : e);
   }
 }
+
+/** US-08: one-time code so only the recipient sees their gift card details. */
+export async function sendGiftCodeEmail(board: Board, code: string) {
+  if (!board.recipientEmail || !board.recipientToken) return;
+  try {
+    await getEmailProvider().send({
+      to: board.recipientEmail,
+      template: "gift_code",
+      locale: board.locale,
+      data: { code, title: board.title, url: `${appUrl()}/${board.locale}/r/${board.recipientToken}` },
+    });
+  } catch (e) {
+    console.error("gift code email failed", e instanceof Error ? e.message : e);
+  }
+}

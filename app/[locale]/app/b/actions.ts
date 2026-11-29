@@ -22,6 +22,8 @@ import {
 import { scheduleBoardJobs } from "@/lib/jobs/schedule";
 import { removeMedia } from "@/lib/media/storage";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { refundAll } from "@/lib/gift-pot/service";
+import { chooseGift } from "@/lib/gift-pot/gifts";
 
 function localeOf(formData: FormData): Locale {
   const v = formData.get("locale_ui");
@@ -88,6 +90,8 @@ export async function cancelBoardAction(formData: FormData) {
   const user = await userOrSignIn(locale);
   const id = boardId(formData);
   await cancelBoard(id, user.id);
+  // Everyone who chipped in gets a full refund, amount and fee (brief → Refunds).
+  await refundAll(id, user.id);
   revalidatePath(`/${locale}/app/b/${id}`);
 }
 
@@ -121,4 +125,15 @@ export async function removeCoOrganiserAction(formData: FormData) {
   const id = boardId(formData);
   await removeCoOrganiser(id, user.id, z.uuid().parse(formData.get("userId")));
   revalidatePath(`/${locale}/app/b/${id}/settings`);
+}
+
+/** Screen 7: the organiser picks the gift (payout check runs first; may be held for review). */
+export async function chooseGiftAction(formData: FormData) {
+  const locale = localeOf(formData);
+  const user = await userOrSignIn(locale);
+  const id = boardId(formData);
+  const sku = z.string().regex(/^[a-z0-9-]{2,60}$/).parse(formData.get("sku"));
+  const result = await chooseGift(id, user.id, sku);
+  if (!result.ok) redirect(`/${locale}/app/b/${id}/gift?error=${result.error}`);
+  redirect(`/${locale}/app/b/${id}?gift=${result.held ? "held" : "issued"}`);
 }

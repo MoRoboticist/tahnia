@@ -16,6 +16,10 @@ import { isolate } from "@/lib/bidi";
 import { formatDateTime } from "@/lib/format";
 import { readAuthorKey } from "@/lib/posts/author-key";
 import { getPublicBoardBySlug, listPostsForContributor } from "@/lib/posts/service";
+import { headers } from "next/headers";
+import { PotCard } from "@/components/gift-pot/pot-card";
+import { potIsOpen } from "@/lib/gift-pot/rules";
+import { getPotSummary, recordCountry } from "@/lib/gift-pot/service";
 
 type Props = PageProps<"/[locale]/b/[slug]">;
 
@@ -53,6 +57,9 @@ export default async function BoardPage({ params, searchParams }: Props) {
   const posts = board.status === "revealed" ? [] : await listPostsForContributor(board, authorKey);
   const open = canPost(board);
   const name = isolate(board.recipientName);
+  // Vercel tells us the visitor's country; kept (codes only) for the payout check.
+  await recordCountry(board, (await headers()).get("x-vercel-ip-country"));
+  const pot = board.giftPotEnabled && board.status !== "revealed" ? await getPotSummary(board) : null;
 
   return (
     <div className="min-h-dvh" style={getDesign(board.designId).style}>
@@ -78,6 +85,8 @@ export default async function BoardPage({ params, searchParams }: Props) {
             </div>
           ) : null}
         </BoardHeader>
+
+        {pot ? <PotCard pot={pot} slug={slug} open={potIsOpen(board)} /> : null}
 
         {posted ? (
           <div role="status" className="flex items-center gap-3 rounded-card bg-white p-4">

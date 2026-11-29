@@ -265,7 +265,7 @@
     "closeNow": "Close messages now",
     "closeConfirm": "Close the board now? People won't be able to add messages any more, except late messages before the reveal.",
     "cancel": "Cancel board",
-    "cancelConfirm": "Cancel this board? The link stops working and it can't be undone.",
+    "cancelConfirm": "Cancel this board? The link stops working, everyone who chipped in is refunded in full, and it can't be undone.",
     "recipientTitle": "The reveal link",
     "recipientBody": "This is {name}'s personal link. We email it to them at the reveal time if you added their email. You can also send it yourself.",
     "recipientBefore": "Before the reveal time it shows a “Come back on…” page.",
@@ -409,6 +409,13 @@
       "body": "The board “{title}” was cancelled, so we've refunded your contribution in full, including the fee: {total}.",
       "cta": "Visit Tahnia",
       "note": "Refunds can take a few working days to reach your account."
+    },
+    "giftCode": {
+      "subject": "Your code: {code}",
+      "heading": "Your code is {code}",
+      "body": "Enter this code on your board, “{title}”, to see your gift. It works for 10 minutes.",
+      "cta": "Back to your board",
+      "note": "If you didn't ask for this code, you can ignore this email."
     }
   },
   "reveal": {
@@ -476,5 +483,138 @@
     "fail": "Simulate a failed payment",
     "cancel": "Cancel",
     "alreadyDone": "This payment has already been completed."
+  },
+  "pot": {
+    "title": "Group gift",
+    "people": "{count, plural, =0 {Be the first to chip in} one {# person chipped in} other {# people chipped in}}",
+    "progressLabel": "Progress towards the gift target",
+    "target": "{percent}% of the {target} target",
+    "private": "Only the total is shown. Nobody sees how much each person paid.",
+    "chipIn": "Chip in",
+    "chipInAmount": "Chip in ({amount} suggested)",
+    "closed": "The gift pot is closed."
+  },
+  "chipIn": {
+    "title": "Chip in for {name}",
+    "back": "Back to the board",
+    "cancelled": "Payment cancelled. Nothing was charged.",
+    "amount": "Your contribution",
+    "amountHint": "From AED 10 to AED 1,000.",
+    "aed": "AED",
+    "quickAmounts": "Quick amounts",
+    "method": "How would you like to pay?",
+    "methods": {
+      "card": "Card",
+      "cardFee": "3.5% fee",
+      "aani": "Aani or bank transfer",
+      "aaniFee": "AED 2 fee"
+    },
+    "contribution": "Contribution",
+    "fee": "Fee",
+    "total": "Total",
+    "name": "Your name",
+    "email": "Your email",
+    "emailHint": "For your receipt.",
+    "showAmount": "Let the organiser see my amount",
+    "showAmountHint": "Off by default: the organiser only sees that you chipped in.",
+    "pay": "Pay {total}",
+    "payPlain": "Pay",
+    "redirecting": "Opening secure payment…",
+    "secureNote": "You'll pay on our payment partner's secure page. Tahnia never sees your card details.",
+    "errors": {
+      "giftPotOff": "This board doesn't have a gift pot.",
+      "potClosed": "The gift pot is closed. Messages are still welcome until the reveal.",
+      "belowMinimum": "The minimum is AED 10.",
+      "aboveMaximum": "The maximum is AED 1,000.",
+      "notWholeFils": "Enter a whole amount in AED.",
+      "invalidAmount": "Enter a whole amount in AED.",
+      "tooManyContributors": "This gift pot is full (300 people).",
+      "nameRequired": "Enter your name.",
+      "emailRequired": "Enter a valid email address for your receipt."
+    },
+    "done": {
+      "pendingTitle": "Confirming your payment…",
+      "pendingBody": "This usually takes a few seconds.",
+      "paidTitle": "Thank you!",
+      "paidBody": "You chipped in {amount}. Your receipt is on its way by email.",
+      "failedTitle": "The payment didn't go through",
+      "failedBody": "Nothing was charged. You can try again.",
+      "tryAgain": "Try again",
+      "backToBoard": "Back to the board"
+    }
+  },
+  "giftChooser": {
+    "title": "Choose the gift",
+    "subtitle": "The pot has {amount} from {count, plural, one {# person} other {# people}}.",
+    "confirm": "Choose “{title}” with {amount} on the card? The pot is paid out and this can't be undone.",
+    "choose": "Choose this gift",
+    "reasonPopular": "A popular choice that fits the pot",
+    "leftoverOnCard": "Starts at {from}; the rest of the pot goes on the card.",
+    "leftoverOver": "{amount} is over this card's limit and stays in the pot.",
+    "notYetTitle": "Messages are still open",
+    "notYetBody": "You can choose the gift once the board closes at the deadline, or close it early from the board's page.",
+    "chosenTitle": "Gift chosen",
+    "heldBody": "We're checking the payout before ordering the gift. This takes up to 1 working day; we'll email you when it's done.",
+    "issuedBody": "A gift card worth {amount} is ready. It will be shown at the reveal.",
+    "held": "Payout check in progress",
+    "issued": "Ready for the reveal",
+    "suggestionsTitle": "Suggestions that fit the pot",
+    "nothingFits": "Nothing fits this amount yet.",
+    "browseTitle": "Browse all {count} gift cards",
+    "voteLater": "Letting the group vote on the gift is coming soon.",
+    "emptyPot": "Nobody chipped in, so there's no gift to choose.",
+    "categories": {
+      "shopping": "Shopping",
+      "wellbeing": "Wellbeing",
+      "dining": "Dining",
+      "experiences": "Experiences",
+      "books": "Books",
+      "electronics": "Electronics",
+      "sports": "Sports",
+      "jewellery": "Jewellery",
+      "fashion": "Fashion",
+      "baby": "Baby",
+      "home": "Home",
+      "travel": "Travel",
+      "flowers": "Flowers",
+      "hobbies": "Hobbies"
+    },
+    "errors": {
+      "notClosed": "Choose the gift after the board closes.",
+      "alreadyChosen": "A gift has already been chosen.",
+      "notInBudget": "That gift doesn't fit the pot.",
+      "emptyPot": "The pot is empty.",
+      "issueFailed": "The gift couldn't be issued. Please try again."
+    }
+  },
+  "managePot": {
+    "title": "Gift pot",
+    "people": "{count, plural, =0 {Nobody has chipped in yet} one {# person chipped in} other {# people chipped in}}",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "privacy": "You see who paid. Amounts show only for people who chose to share theirs.",
+    "chooseGift": "Choose the gift",
+    "giftHeld": "Gift chosen. We're checking the payout (up to 1 working day).",
+    "giftReady": "Gift card ready: {amount}. It's shown at the reveal."
+  },
+  "giftReveal": {
+    "title": "Your gift",
+    "onItsWay": "Your colleagues chose a gift for you. It's on its way and will appear here soon.",
+    "locked": "To keep it safe, confirm your email to see your gift card.",
+    "sendCode": "Email me a code",
+    "codeSent": "We've emailed you a 6-digit code. It works for 10 minutes.",
+    "codeLabel": "Your code",
+    "verify": "Show my gift",
+    "noEmail": "Ask the organiser to add your email address to see your gift card.",
+    "redeem": "Open your gift card",
+    "errors": {
+      "wrong": "That code isn't right. Try again.",
+      "expired": "That code has expired. Request a new one.",
+      "tooMany": "Too many tries. Request a new code."
+    }
+  },
+  "mockRedeem": {
+    "banner": "Test gift card. Not real money.",
+    "body": "With a real gift-card partner, this page lets the recipient spend their card."
   }
 }

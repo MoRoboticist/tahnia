@@ -10,6 +10,12 @@ import { getDesign } from "@/lib/boards/designs";
 import { isolate } from "@/lib/bidi";
 import { formatDate, formatDateTime, formatHijri } from "@/lib/format";
 import { getBoardByRecipientToken, listPostsForReveal } from "@/lib/posts/service";
+import { cookies } from "next/headers";
+import { GiftReveal } from "@/components/reveal/gift-reveal";
+import { giftForViewer } from "@/lib/gift-pot/gifts";
+import { formatAed } from "@/lib/money";
+import { giftCodeAction } from "./actions";
+import { GIFT_VIEWER_COOKIE } from "@/lib/gift-pot/viewer-cookie";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
@@ -45,6 +51,15 @@ export default async function RevealPage({ params }: PageProps<"/[locale]/r/[tok
 
   const posts = await listPostsForReveal(board);
   const contributors = new Set(posts.map((p) => p.authorName.trim().toLowerCase())).size;
+  const gift = board.giftPotEnabled ? await giftForViewer(board, (await cookies()).get(GIFT_VIEWER_COOKIE)?.value ?? null) : { state: "none" as const };
+  const giftSection =
+    gift.state === "none" ? null : gift.state === "unlocked" ? (
+      <GiftReveal state="unlocked" title={gift.title} amount={formatAed(gift.amountFils, locale)} redeemHref={gift.redeemPath ? `/${locale}${gift.redeemPath}` : null} />
+    ) : gift.state === "locked" ? (
+      <GiftReveal state="locked" hasEmail={gift.hasEmail} action={giftCodeAction.bind(null, token, locale)} />
+    ) : (
+      <GiftReveal state="onItsWay" />
+    );
 
   return (
     <div className="min-h-dvh" style={getDesign(board.designId).style}>
@@ -54,6 +69,7 @@ export default async function RevealPage({ params }: PageProps<"/[locale]/r/[tok
       <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-16 pt-4">
         <RevealView
           posts={posts}
+          gift={giftSection}
           intro={
             <div className="flex flex-col gap-2 rounded-tile bg-white/80 px-6 py-4">
               <p className="text-ink-600">{t("openTitle", { name: isolate(board.recipientName) })}</p>

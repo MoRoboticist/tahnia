@@ -11,7 +11,7 @@ import type { VisiblePost } from "@/lib/posts/service";
 const CONFETTI = ["bg-coral-500", "bg-saffron-400", "bg-teal-600", "bg-coral-700"];
 
 /** Opening animation, then the wall of messages or a full-screen slideshow. */
-export function RevealView({ posts, intro }: { posts: VisiblePost[]; intro: React.ReactNode }) {
+export function RevealView({ posts, intro, gift }: { posts: VisiblePost[]; intro: React.ReactNode; gift?: React.ReactNode }) {
   const t = useTranslations("reveal");
   const rtl = useLocale() === "ar";
   const [opened, setOpened] = useState(false);
@@ -62,6 +62,7 @@ export function RevealView({ posts, intro }: { posts: VisiblePost[]; intro: Reac
       </div>
 
       <div className="flex flex-col gap-4">
+        {gift}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="sm" disabled={posts.length === 0} onClick={() => setSlide(0)} data-testid="slideshow">
             <Presentation aria-hidden className="size-4" />

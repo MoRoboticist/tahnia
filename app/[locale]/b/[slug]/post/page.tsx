@@ -12,6 +12,9 @@ import { canPost } from "@/lib/boards/status";
 import { isolate } from "@/lib/bidi";
 import { readAuthorKey } from "@/lib/posts/author-key";
 import { getOwnPost, getPublicBoardBySlug, signMedia } from "@/lib/posts/service";
+import { PotCard } from "@/components/gift-pot/pot-card";
+import { potIsOpen } from "@/lib/gift-pot/rules";
+import { getPotSummary } from "@/lib/gift-pot/service";
 
 /** Screen 9 — Message composer: text, photo, video, voice; language picker. ("Help me write" arrives in M2.) */
 export default async function ComposerPage({ params, searchParams }: PageProps<"/[locale]/b/[slug]/post">) {
@@ -28,6 +31,7 @@ export default async function ComposerPage({ params, searchParams }: PageProps<"
   if (editId && !post) redirect(`/${locale}/b/${slug}`);
 
   const t = await getTranslations("composer");
+  const pot = board.giftPotEnabled ? await getPotSummary(board) : null;
   return (
     <>
       <SiteHeader />
@@ -41,6 +45,8 @@ export default async function ComposerPage({ params, searchParams }: PageProps<"
           </Button>
         </div>
         <h1 className="text-2xl font-bold">{post ? t("editTitle") : t("title", { name: isolate(board.recipientName) })}</h1>
+        {/* The gift pot stays visible while writing (founder request). */}
+        {pot ? <PotCard pot={pot} slug={slug} open={potIsOpen(board)} compact /> : null}
         <Card>
           <Composer
             slug={slug}
