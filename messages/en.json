@@ -67,6 +67,16 @@
       "googleFailed": "Google sign-in didn’t work. Please try again or use your email.",
       "callbackFailed": "That sign-in link has expired or was already used. Please request a new one.",
       "notConfigured": "Sign-in isn’t set up yet on this server."
+    },
+    "password": {
+      "title": "Sign in with a password (test accounts)",
+      "hint": "For test accounts created in Supabase. Use the email link above for normal sign-in.",
+      "label": "Password",
+      "submit": "Sign in",
+      "errors": {
+        "invalidCredentials": "That email and password don't match a test account.",
+        "notConfigured": "Password sign-in isn't turned on."
+      }
     }
   },
   "app": {

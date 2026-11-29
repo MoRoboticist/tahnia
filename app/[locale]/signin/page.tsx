@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { SignInForm } from "./signin-form";
+import { passwordSignInEnabled } from "@/lib/auth/password-signin";
 
 export default async function SignInPage({ params, searchParams }: PageProps<"/[locale]/signin">) {
   const { locale } = await params;
@@ -30,7 +31,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
           <p className="text-ink-600">{t("subtitle")}</p>
         </div>
         <Card>
-          <SignInForm next={next} initialError={error} />
+          <SignInForm next={next} initialError={error} passwordEnabled={passwordSignInEnabled()} />
         </Card>
       </main>
     </>

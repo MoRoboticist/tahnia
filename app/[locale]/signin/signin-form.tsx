@@ -6,15 +6,21 @@ import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signInWithEmail, signInWithGoogle, type EmailSignInState } from "./actions";
+import {
+  signInWithEmail,
+  signInWithGoogle,
+  signInWithPassword,
+  type EmailSignInState,
+  type PasswordSignInState,
+} from "./actions";
 
-type Props = { next?: string; initialError?: string };
+type Props = { next?: string; initialError?: string; passwordEnabled?: boolean };
 
 const knownErrors = ["invalidEmail", "sendFailed", "googleFailed", "callbackFailed", "notConfigured"] as const;
 type ErrorCode = (typeof knownErrors)[number];
 const isErrorCode = (v: unknown): v is ErrorCode => knownErrors.includes(v as ErrorCode);
 
-export function SignInForm({ next, initialError }: Props) {
+export function SignInForm({ next, initialError, passwordEnabled = false }: Props) {
   const t = useTranslations("signin");
   const locale = useLocale();
   const [state, formAction, pending] = useActionState<EmailSignInState, FormData>(signInWithEmail, {
@@ -81,7 +87,40 @@ export function SignInForm({ next, initialError }: Props) {
           {t("google")}
         </Button>
       </form>
+
+      {passwordEnabled ? <PasswordSignIn next={next} /> : null}
     </div>
+  );
+}
+
+/** Test accounts only: shown when ENABLE_PASSWORD_SIGNIN=1. */
+function PasswordSignIn({ next }: { next?: string }) {
+  const t = useTranslations("signin");
+  const locale = useLocale();
+  const [state, formAction, pending] = useActionState<PasswordSignInState, FormData>(signInWithPassword, {
+    status: "idle",
+  });
+  return (
+    <details className="rounded-input border border-dashed p-3" open={state.status === "error"}>
+      <summary className="cursor-pointer text-sm font-semibold text-ink-600">{t("password.title")}</summary>
+      <form action={formAction} className="mt-3 flex flex-col gap-3" noValidate>
+        <input type="hidden" name="locale" value={locale} />
+        {next ? <input type="hidden" name="next" value={next} /> : null}
+        <p className="text-sm text-ink-600">{t("password.hint")}</p>
+        {state.status === "error" ? (
+          <p role="alert" className="rounded-input bg-danger-600/10 px-3 py-2 text-sm text-danger-600">
+            {t(`password.errors.${state.code}`)}
+          </p>
+        ) : null}
+        <Label htmlFor="pw-email">{t("emailLabel")}</Label>
+        <Input id="pw-email" name="email" type="email" inputMode="email" autoComplete="username" dir="ltr" required />
+        <Label htmlFor="pw-password">{t("password.label")}</Label>
+        <Input id="pw-password" name="password" type="password" autoComplete="current-password" dir="ltr" required />
+        <Button type="submit" variant="secondary" disabled={pending}>
+          {t("password.submit")}
+        </Button>
+      </form>
+    </details>
   );
 }
 

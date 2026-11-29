@@ -8,6 +8,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { originFromHeaders, supabasePublicEnv } from "@/lib/env";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
+import { passwordSignInEnabled } from "@/lib/auth/password-signin";
 
 export type EmailSignInState =
   | { status: "idle" }
@@ -58,4 +59,24 @@ export async function signInWithGoogle(formData: FormData) {
   });
   if (error || !data.url) redirect(`/${locale}/signin?error=googleFailed`);
   redirect(data.url);
+}
+
+export type PasswordSignInState = { status: "idle" } | { status: "error"; code: "invalidCredentials" | "notConfigured" };
+
+/** Test accounts only (ENABLE_PASSWORD_SIGNIN=1): sign in with an email and password made in Supabase. */
+export async function signInWithPassword(
+  _prev: PasswordSignInState,
+  formData: FormData,
+): Promise<PasswordSignInState> {
+  const locale = readLocale(formData);
+  if (!passwordSignInEnabled() || !supabasePublicEnv()) return { status: "error", code: "notConfigured" };
+  const email = z.email().safeParse(String(formData.get("email") ?? "").trim());
+  const password = String(formData.get("password") ?? "");
+  if (!email.success || password.length === 0) return { status: "error", code: "invalidCredentials" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: email.data, password });
+  if (error) return { status: "error", code: "invalidCredentials" };
+  const next = formData.get("next");
+  redirect(safeNextPath(typeof next === "string" ? next : null, locale));
 }
