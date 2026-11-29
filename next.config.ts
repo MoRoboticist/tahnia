@@ -24,6 +24,4 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   telemetry: false,
   // Source maps upload only when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT are set (optional).
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
-  // Route browser error reports through our own domain so ad blockers don't drop them.
-  tunnelRoute: "/monitoring",
 });

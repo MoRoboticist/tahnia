@@ -25,6 +25,6 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API routes, the auth callback, dev tools, Next internals, Sentry tunnel and files.
-  matcher: ["/((?!api|auth|dev|monitoring|_next|_vercel|.*\\..*).*)"],
+  // Skip API routes, the auth callback, dev tools, Next internals and files.
+  matcher: ["/((?!api|auth|dev|_next|_vercel|.*\\..*).*)"],
 };
