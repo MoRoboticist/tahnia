@@ -14,11 +14,18 @@ import { dateToUaeLocal } from "@/lib/boards/schedule";
 import { BoardAccessError, getBoardForOrganiser, listOrganisers } from "@/lib/boards/service";
 import { isEditable } from "@/lib/boards/status";
 import type { Occasion } from "@/lib/boards/designs";
-import { addCoOrganiserAction, deleteBoardAction, removeCoOrganiserAction, updateBoardAction } from "../../actions";
+import {
+  addCoOrganiserAction,
+  deleteBoardAction,
+  removeCoOrganiserAction,
+  updateBoardAction,
+} from "../../actions";
 import { AddCoOrganiserForm } from "./co-organisers";
 
 /** Screen 6 — Board settings: details, design, schedule, surprise mode, co-organisers, delete. */
-export default async function BoardSettingsPage({ params }: PageProps<"/[locale]/app/b/[id]/settings">) {
+export default async function BoardSettingsPage({
+  params,
+}: PageProps<"/[locale]/app/b/[id]/settings">) {
   const { locale, id } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
@@ -39,7 +46,7 @@ export default async function BoardSettingsPage({ params }: PageProps<"/[locale]
   return (
     <>
       <AppHeader />
-      <main id="main" className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-12 pt-4">
+      <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-12 pt-4">
         <div>
           <Button asChild variant="ghost" size="sm">
             <Link href={`/app/b/${board.id}`}>
@@ -51,23 +58,21 @@ export default async function BoardSettingsPage({ params }: PageProps<"/[locale]
         <h1 className="text-2xl font-bold">{t("title")}</h1>
 
         {isEditable(board.status) ? (
-          <Card>
-            <BoardForm
-              action={updateBoardAction.bind(null, locale, board.id)}
-              submitLabel={tForm("saveChanges")}
-              defaults={{
-                occasion: board.occasion as Occasion,
-                recipientName: board.recipientName,
-                recipientEmail: board.recipientEmail ?? "",
-                title: board.title,
-                designId: board.designId,
-                locale: board.locale,
-                deadline: board.deadlineAt ? dateToUaeLocal(board.deadlineAt) : "",
-                reveal: board.revealAt ? dateToUaeLocal(board.revealAt) : "",
-                surpriseMode: board.surpriseMode,
-              }}
-            />
-          </Card>
+          <BoardForm
+            action={updateBoardAction.bind(null, locale, board.id)}
+            submitLabel={tForm("saveChanges")}
+            defaults={{
+              occasion: board.occasion as Occasion,
+              recipientName: board.recipientName,
+              recipientEmail: board.recipientEmail ?? "",
+              title: board.title,
+              designId: board.designId,
+              locale: board.locale,
+              deadline: board.deadlineAt ? dateToUaeLocal(board.deadlineAt) : "",
+              reveal: board.revealAt ? dateToUaeLocal(board.revealAt) : "",
+              surpriseMode: board.surpriseMode,
+            }}
+          />
         ) : (
           <p className="text-ink-600">{t("lockedBody")}</p>
         )}
@@ -81,7 +86,9 @@ export default async function BoardSettingsPage({ params }: PageProps<"/[locale]
                   <span dir="auto" className="truncate text-start font-semibold">
                     {o.name || o.email}
                   </span>
-                  <span className="text-sm text-ink-600">{o.role === "owner" ? t("owner") : t("co")}</span>
+                  <span className="text-sm text-ink-600">
+                    {o.role === "owner" ? t("owner") : t("co")}
+                  </span>
                 </span>
                 {role === "owner" && o.role === "co" ? (
                   <form action={removeCoOrganiserAction}>
@@ -96,7 +103,9 @@ export default async function BoardSettingsPage({ params }: PageProps<"/[locale]
               </li>
             ))}
           </ul>
-          {role === "owner" ? <AddCoOrganiserForm action={addCoOrganiserAction.bind(null, locale, board.id)} /> : null}
+          {role === "owner" ? (
+            <AddCoOrganiserForm action={addCoOrganiserAction.bind(null, locale, board.id)} />
+          ) : null}
         </Card>
 
         {role === "owner" ? (
@@ -106,7 +115,11 @@ export default async function BoardSettingsPage({ params }: PageProps<"/[locale]
             <form action={deleteBoardAction}>
               <input type="hidden" name="boardId" value={board.id} />
               <input type="hidden" name="locale_ui" value={locale} />
-              <ConfirmSubmit variant="secondary" className="border-danger-600 text-danger-600" confirmMessage={t("deleteConfirm")}>
+              <ConfirmSubmit
+                variant="secondary"
+                className="border-danger-600 text-danger-600"
+                confirmMessage={t("deleteConfirm")}
+              >
                 {t("delete")}
               </ConfirmSubmit>
             </form>

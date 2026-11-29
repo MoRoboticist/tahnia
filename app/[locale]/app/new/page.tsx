@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { AppHeader } from "@/components/site/app-header";
 import { BoardForm } from "@/components/boards/board-form";
-import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/session";
 import { defaultSchedule } from "@/lib/boards/schedule";
 import { createBoardAction } from "../b/actions";
@@ -21,29 +20,27 @@ export default async function NewBoardPage({ params }: PageProps<"/[locale]/app/
   return (
     <>
       <AppHeader />
-      <main id="main" className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-12 pt-6">
+      <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-12 pt-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold">{t("newTitle")}</h1>
           <p className="text-ink-600">{t("newSubtitle")}</p>
         </div>
-        <Card>
-          <BoardForm
-            action={createBoardAction.bind(null, locale)}
-            submitLabel={t("save")}
-            suggestTitle
-            defaults={{
-              occasion: "farewell",
-              recipientName: "",
-              recipientEmail: "",
-              title: "",
-              designId: "workplace-confetti",
-              locale,
-              deadline: schedule.deadline,
-              reveal: schedule.reveal,
-              surpriseMode: false,
-            }}
-          />
-        </Card>
+        <BoardForm
+          action={createBoardAction.bind(null, locale)}
+          submitLabel={t("save")}
+          suggestTitle
+          defaults={{
+            occasion: "farewell",
+            recipientName: "",
+            recipientEmail: "",
+            title: "",
+            designId: "workplace-confetti",
+            locale,
+            deadline: schedule.deadline,
+            reveal: schedule.reveal,
+            surpriseMode: false,
+          }}
+        />
       </main>
     </>
   );

@@ -218,6 +218,13 @@
       "revealTooLate": "The reveal can be at most 90 days after the deadline.",
       "notDraft": "This board is already published.",
       "generic": "Something went wrong. Please try again."
+    },
+    "preview": {
+      "label": "Preview",
+      "sample1": "You'll be missed! Thanks for everything.",
+      "sample1Author": "Omar",
+      "sample2": "Wishing you all the best in the next chapter.",
+      "sample2Author": "Layla"
     }
   },
   "manage": {
