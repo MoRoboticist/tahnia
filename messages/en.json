@@ -50,11 +50,11 @@
     "footer": "Made in the UAE"
   },
   "signin": {
-    "title": "Sign in or create your account",
-    "subtitle": "It's the same step. New to Tahnia? Your account is created the first time you sign in.",
+    "title": "Welcome back",
+    "subtitle": "Sign in to create and manage your boards.",
     "emailLabel": "Work email",
     "emailPlaceholder": "you@company.ae",
-    "sendLink": "Continue with email",
+    "sendLink": "Email me a sign-in link",
     "sending": "Sending…",
     "or": "or",
     "google": "Continue with Google",
@@ -69,22 +69,17 @@
       "notConfigured": "Sign-in isn’t set up yet on this server."
     },
     "password": {
-      "title": "Sign in with a password (test accounts)",
-      "hint": "For test accounts created in Supabase. Use the email link above for normal sign-in.",
       "label": "Password",
       "submit": "Sign in",
       "errors": {
-        "invalidCredentials": "That email and password don't match a test account.",
-        "notConfigured": "Password sign-in isn't turned on."
+        "invalidCredentials": "That email and password don't match. Try again, or reset your password.",
+        "emailNotConfirmed": "Please confirm your email first: open the link we sent you when you created your account.",
+        "notConfigured": "Sign-in isn't set up yet on this server.",
+        "generic": "Something went wrong. Please try again."
       }
     },
     "linkHint": "We'll email you a secure sign-in link. No password to remember.",
     "checkEmailTip": "Can't find it? Check your spam folder, and open the link in this same browser.",
-    "methodLabel": "How do you want to sign in?",
-    "tabs": {
-      "link": "Email link",
-      "password": "Password"
-    },
     "contributorNote": "Just adding a message to a board? You don't need an account. Open the link you were sent.",
     "panel": {
       "title": "Celebrate someone together",
@@ -92,7 +87,12 @@
       "two": "Messages, photos, videos and voice notes on one board",
       "three": "Revealed on the day, in English or Arabic",
       "sample1": "Four brilliant years, Sara. The Expo project wouldn't have happened without you!"
-    }
+    },
+    "useLink": "Email me a sign-in link instead",
+    "usePassword": "Sign in with my password instead",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "New to Tahnia?",
+    "createAccount": "Create an account"
   },
   "app": {
     "title": "My boards",
@@ -385,5 +385,46 @@
     "close": "Close slideshow",
     "position": "{current} of {total}",
     "empty": "No messages yet."
+  },
+  "signup": {
+    "title": "Create your account",
+    "subtitle": "Free to start. Colleagues adding messages never need an account.",
+    "name": "Your name",
+    "passwordHint": "At least {min} characters.",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "confirmTitle": "Confirm your email",
+    "confirmBody": "We sent a link to {email}. Open it to finish creating your account.",
+    "errors": {
+      "nameRequired": "Enter your name.",
+      "invalidEmail": "Enter a valid email address.",
+      "weakPassword": "Use at least {min} characters for your password.",
+      "alreadyRegistered": "There's already an account with that email. Sign in instead, or reset your password.",
+      "notConfigured": "Sign-up isn't set up yet on this server.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "subtitle": "Enter your email and we'll send you a link to choose a new password.",
+    "submit": "Send reset link",
+    "back": "Back to sign in",
+    "sentTitle": "Check your email",
+    "sentBody": "If there's an account for {email}, we've sent a link to reset your password."
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "subtitle": "You're signed in. Set a new password for next time.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "hint": "At least {min} characters.",
+    "submit": "Save password",
+    "errors": {
+      "weakPassword": "Use at least {min} characters.",
+      "mismatch": "The two passwords don't match.",
+      "notSignedIn": "Your reset link has expired. Request a new one.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

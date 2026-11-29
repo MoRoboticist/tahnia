@@ -57,7 +57,7 @@ test.describe("My boards needs sign-in", () => {
       await page.goto(`/${locale}/app`);
       await expect(page).toHaveURL(new RegExp(`/${locale}/signin\\?next=`));
       await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-      await expect(page.getByRole("button", { name: locale === "ar" ? "المتابعة بالبريد الإلكتروني" : "Continue with email" })).toBeVisible();
+      await expect(page.getByTestId("signin-submit")).toHaveText(locale === "ar" ? "تسجيل الدخول" : "Sign in");
       await expectNoHorizontalScroll(page);
     });
   }

@@ -128,6 +128,11 @@ export const rules = {
     organiserNoticeDays: 7,
   },
 
+  auth: {
+    /** Minimum password length for email + password accounts. */
+    passwordMinLength: 8,
+  },
+
   security: {
     /** Board slugs: at least 10 random characters and ≥128 bits of randomness. */
     slugMinChars: 10,

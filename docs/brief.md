@@ -1,6 +1,6 @@
 # Tahnia — v1 Build Brief for Claude Code
 
-Version: 28 Nov 2026
+Version: 29 Nov 2026 (founder changes: email + password sign-in; GIFs in messages; gift pot (M3) built before AI (M2))
 
 ## How to use this brief
 
@@ -19,7 +19,7 @@ Version: 28 Nov 2026
 
 | In v1 (must) | Not in v1 |
 | --- | --- |
-| Boards: text, photos, short videos, voice notes; 20 occasion designs; surprise mode; scheduled reveal; slideshow | Native iOS and Android apps |
+| Boards: text, photos, short videos, voice notes, GIFs (GIPHY, workplace-safe rating); 20 occasion designs; surprise mode; scheduled reveal; slideshow | Native iOS and Android apps |
 | Gift pot with real money through a payment-provider *interface*, with a mock provider plus one real provider (decided in M5) | Holding money ourselves, wallets, savings circles, bill splitting |
 | Gift cards from one provider through a gift-provider *interface*, mocked until a partner signs | Physical gifts, experiences, printed books, video montages |
 | AI: board setup from one sentence, writing help, translation, reminders, gift suggestions, thank-you help, safety checks | Teams and Slack apps, HR system integrations (CSV upload only) |
@@ -42,7 +42,7 @@ Architecture in words:
 | Framework | Next.js (App Router) + TypeScript (strict) | One codebase for pages and API |
 | UI | Tailwind CSS + shadcn/ui (Radix) | Accessible parts. Use logical CSS properties (`ms-`, `me-`, `ps-`) so Arabic right-to-left works |
 | Languages | next-intl, locales `en` and `ar`, `dir` set per locale | All interface text in message files, none hard-coded |
-| Database, auth, files | Supabase: Postgres, Auth (email magic link + Google), Storage with signed URLs | One service for v1. Row-level security on every table |
+| Database, auth, files | Supabase: Postgres, Auth (email + password as the main method, plus email magic link and Google), Storage with signed URLs | One service for v1. Row-level security on every table |
 | Database access | Drizzle ORM with migrations | Typed queries, readable SQL |
 | Background jobs | Inngest | Scheduled reveals, reminders, deadline closing, retries |
 | Email | Resend + React Email templates in both languages | Invites, reminders, reveal, receipts |
@@ -59,7 +59,7 @@ Architecture in words:
 
 | Role | How they get in | Can | Can't |
 | --- | --- | --- | --- |
-| **Organiser** | Account (magic link or Google) | Create, edit, close and delete their boards; invite; see who has posted and paid (not amounts per person unless the contributor allows it); send reminders; pick the gift; set the reveal | See other organisers' boards unless co-organiser |
+| **Organiser** | Account (email + password, magic link or Google) | Create, edit, close and delete their boards; invite; see who has posted and paid (not amounts per person unless the contributor allows it); send reminders; pick the gift; set the reveal | See other organisers' boards unless co-organiser |
 | **Co-organiser** | Invited by an organiser | Same as the organiser on that board, except delete it | Delete the board |
 | **Contributor** | Board link (unguessable slug), optional name and email | Add, edit and delete their own posts; chip in; get a receipt | See amounts others paid; see the board before the reveal if surprise mode is off for contributors *(default: they can see posts)* |
 | **Recipient** | Personal reveal link, emailed at reveal time | View the board and gift; download a slideshow; post one thank-you to everyone | See the board before the reveal |
@@ -104,14 +104,14 @@ Architecture in words:
 | # | Screen | Route | Who | Main content |
 | --- | --- | --- | --- | --- |
 | 1 | Landing | `/` | Everyone | What it is, how it works, "Create a board", "For companies", language switch |
-| 2 | Sign in | `/signin` | Organisers, admins | Email magic link, Google |
+| 2 | Sign in | `/signin`, `/signup`, `/forgot-password`, `/reset-password` | Organisers, admins | Email + password (create account, forgot password), email magic link, Google |
 | 3 | My boards | `/app` | Organiser | Active, upcoming and past boards; "New board" |
 | 4 | New board | `/app/new` | Organiser | One-sentence box (AI setup) plus a manual form; preview before publishing |
 | 5 | Board manage | `/app/b/[id]` | Organiser | Who posted, who paid (yes/no), total collected, send reminders, close, settings |
 | 6 | Board settings | `/app/b/[id]/settings` | Organiser | Title, design, deadline, reveal time, surprise mode, gift pot on/off, co-organisers, delete |
 | 7 | Gift chooser | `/app/b/[id]/gift` | Organiser | 3 AI suggestions with reasons, browse the catalogue, "let the group choose" |
 | 8 | Contribute | `/b/[slug]` | Contributor | Board preview, "Add your message", "Chip in", deadline countdown |
-| 9 | Message composer | `/b/[slug]/post` | Contributor | Text, photo, video, voice; "Help me write"; language picker |
+| 9 | Message composer | `/b/[slug]/post` | Contributor | Text, photo, video, voice, GIF; "Help me write"; language picker |
 | 10 | Chip in | `/b/[slug]/pay` | Contributor | Amount (suggested amount preset), fee shown, pay; receipt |
 | 11 | Reveal | `/r/[token]` | Recipient | Opening animation, board, slideshow mode, gift card details, "Say thank you" |
 | 12 | Thank you | `/r/[token]/thanks` | Recipient | AI-assisted message to everyone |
@@ -349,7 +349,7 @@ GIFT_WEBHOOK_SECRET=
 
 ## Build milestones and definition of done
 
-**Seven milestones, in this order. Each ends with something you can click through. Don't start the next until the current one meets its definition of done.**
+**Seven milestones, in this order. Each ends with something you can click through. Don't start the next until the current one meets its definition of done.** *(Founder decision, 29 Nov 2026: M3 (gift pot) is built before M2 (AI layer).)*
 
 1. **M0: Foundations.** Repo, Next.js + TypeScript strict, Tailwind tokens, next-intl with `en` and `ar` (RTL working), Supabase project and Drizzle migrations for all tables, auth (magic link + Google), Sentry, CI running lint, type-check and tests on every push, preview deploys on Vercel, seed script.
    - *Done when:* sign in works in both languages, an empty "My boards" page shows, CI is green.
