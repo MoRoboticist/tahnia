@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "title": "Tahnia — celebrate someone together",
+    "description": "One shared board of messages, photos, videos and voice notes, plus an optional group gift in AED. Made for UAE workplaces."
+  },
+  "common": {
+    "logoLabel": "Tahnia",
+    "skipToContent": "Skip to content",
+    "languageSwitch": {
+      "label": "Change language",
+      "switchTo": "العربية"
+    },
+    "loading": "Loading…",
+    "comingSoon": "Coming soon"
+  },
+  "nav": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "myBoards": "My boards",
+    "home": "Home"
+  },
+  "landing": {
+    "eyebrow": "For teams in the UAE",
+    "title": "Celebrate someone, together",
+    "subtitle": "One link for the whole team. Everyone adds a message, photo, video or voice note, chips in to a gift if they like, and it all opens on the day.",
+    "createBoard": "Create a board",
+    "forCompanies": "For companies",
+    "howTitle": "How it works",
+    "steps": {
+      "create": {
+        "title": "Create a board",
+        "body": "Write one sentence like “Sara leaves Thursday, team of 25” and we set the board up for you to check."
+      },
+      "share": {
+        "title": "Share one link",
+        "body": "Send it by email or WhatsApp. Colleagues add messages and chip in without signing up."
+      },
+      "reveal": {
+        "title": "Reveal on the day",
+        "body": "The person you’re celebrating gets their board and gift at the time you choose."
+      }
+    },
+    "occasionsTitle": "For every moment at work",
+    "occasions": "Farewells, birthdays, work anniversaries, new babies, weddings, promotions, Eid and National Day.",
+    "companiesTitle": "For companies",
+    "companiesBody": "Add your people calendar, see upcoming birthdays, anniversaries and farewells, and give organisers a head start with your company’s branding.",
+    "companiesCta": "Set up your company",
+    "giftTitle": "A group gift, made simple",
+    "giftBody": "Everyone chips in what they choose, in AED. Nobody sees who paid how much unless they allow it.",
+    "footer": "Made in the UAE"
+  },
+  "signin": {
+    "title": "Sign in to Tahnia",
+    "subtitle": "Organisers and company admins sign in here. Adding a message to a board doesn’t need an account.",
+    "emailLabel": "Work email",
+    "emailPlaceholder": "you@company.ae",
+    "sendLink": "Email me a sign-in link",
+    "sending": "Sending…",
+    "or": "or",
+    "google": "Continue with Google",
+    "checkEmailTitle": "Check your email",
+    "checkEmailBody": "We sent a sign-in link to {email}. Open it on this device to continue.",
+    "useAnotherEmail": "Use a different email",
+    "errors": {
+      "invalidEmail": "Enter a valid email address.",
+      "sendFailed": "We couldn’t send the link. Please try again in a minute.",
+      "googleFailed": "Google sign-in didn’t work. Please try again or use your email.",
+      "callbackFailed": "That sign-in link has expired or was already used. Please request a new one.",
+      "notConfigured": "Sign-in isn’t set up yet on this server."
+    }
+  },
+  "app": {
+    "title": "My boards",
+    "greeting": "Hello, {name}",
+    "newBoard": "New board",
+    "tabs": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "empty": {
+      "title": "No boards yet",
+      "body": "Create your first board for a farewell, birthday or any moment worth celebrating."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "We couldn’t load your boards. Please try again.",
+      "retry": "Try again"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you’re looking for doesn’t exist or has moved.",
+    "back": "Back to home"
+  }
+}

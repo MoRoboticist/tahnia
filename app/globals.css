@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Tahnia design tokens (docs/brief.md → Design system).
+ * The default Tailwind palette, type and radius scales are removed so that
+ * components can only use these named tokens, never raw hex values.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-coral-500: #e8573a; /* logo, illustrations, highlights — never text, never white-on-coral */
+  --color-coral-700: #b83f24; /* primary buttons (white text), links, Arabic wordmark */
+  --color-saffron-400: #f4b43c; /* confetti, badges, progress highlights */
+  --color-cream-50: #fff3e6; /* page and card backgrounds */
+  --color-ink-900: #2b1b17; /* main text */
+  --color-ink-600: #4a3a34; /* secondary text */
+  --color-teal-600: #2e9e8f; /* success, "paid" ticks */
+  --color-danger-600: #c0362c; /* errors */
+
+  /* Font: Readex Pro for Latin and Arabic, loaded with next/font in the locale layout. */
+  --font-sans: var(--font-readex-pro), system-ui, sans-serif;
+
+  /* Type sizes: 14 / 16 (body) / 20 / 24 / 32 / 44 px */
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.75rem;
+  --text-3xl--line-height: 1.15;
+
+  /* Corner radius: 8 (inputs), 16 (cards), 24 (board tiles), full (pills) */
+  --radius-*: initial;
+  --radius-input: 8px;
+  --radius-card: 16px;
+  --radius-tile: 24px;
+  --radius-full: 9999px;
+
+  /*
+   * Spacing: Tailwind's 4 px base step (p-1 = 4px, p-2 = 8px, p-3 = 12px,
+   * p-4 = 16px, p-6 = 24px, p-8 = 32px, p-12 = 48px). Use only those steps.
+   * Touch targets: at least 44 × 44 px → use size-11 / min-h-11.
+   */
+  --spacing: 4px;
 }
 
+/*
+ * shadcn/ui semantic variables, mapped onto the Tahnia tokens so generated
+ * components (bg-primary, text-muted-foreground, …) stay on-brand.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-cream-50);
+  --color-foreground: var(--color-ink-900);
+  --color-card: var(--color-white);
+  --color-card-foreground: var(--color-ink-900);
+  --color-popover: var(--color-white);
+  --color-popover-foreground: var(--color-ink-900);
+  --color-primary: var(--color-coral-700);
+  --color-primary-foreground: var(--color-white);
+  --color-secondary: var(--color-white);
+  --color-secondary-foreground: var(--color-coral-700);
+  --color-muted: var(--color-cream-50);
+  --color-muted-foreground: var(--color-ink-600);
+  --color-accent: var(--color-cream-50);
+  --color-accent-foreground: var(--color-ink-900);
+  --color-destructive: var(--color-danger-600);
+  --color-success: var(--color-teal-600);
+  --color-border: color-mix(in srgb, var(--color-ink-600) 25%, transparent);
+  --color-input: color-mix(in srgb, var(--color-ink-600) 40%, transparent);
+  --color-ring: var(--color-coral-700);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--color-border);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
