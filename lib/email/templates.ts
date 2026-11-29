@@ -52,6 +52,20 @@ export function renderEmail(template: TemplateId, locale: "en" | "ar", data: Dat
         ...layout(locale, { heading: t("postEditLink.heading"), body: t("postEditLink.body", values), cta: t("postEditLink.cta"), url: str("url"), note: t("postEditLink.note"), footer: t("footer") }),
       };
     }
+    case "receipt": {
+      const values = { title: str("title"), amount: str("amount"), fee: str("fee"), total: str("total") };
+      return {
+        subject: t("receipt.subject", values),
+        ...layout(locale, { heading: t("receipt.heading"), body: t("receipt.body", values), cta: t("receipt.cta"), url: str("url"), note: t("receipt.note"), footer: t("footer") }),
+      };
+    }
+    case "refund": {
+      const values = { title: str("title"), total: str("total") };
+      return {
+        subject: t("refund.subject", values),
+        ...layout(locale, { heading: t("refund.heading"), body: t("refund.body", values), cta: t("refund.cta"), url: str("url"), note: t("refund.note"), footer: t("footer") }),
+      };
+    }
     default:
       throw new Error(`Email template "${template}" arrives in a later milestone.`);
   }

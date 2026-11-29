@@ -39,6 +39,9 @@ export default async function NewBoardPage({ params }: PageProps<"/[locale]/app/
             deadline: schedule.deadline,
             reveal: schedule.reveal,
             surpriseMode: false,
+            giftPotEnabled: false,
+            suggestedAed: "50",
+            targetAed: "",
           }}
         />
       </main>

@@ -16,13 +16,19 @@ export const boardFormSchema = z.object({
   deadline: z.string(),
   reveal: z.string(),
   surpriseMode: z.boolean(),
+  giftPotEnabled: z.boolean(),
+  /** Whole dirhams as typed; converted to fils. Empty = none. */
+  suggestedAed: z.string().trim(),
+  targetAed: z.string().trim(),
 });
 
 export type BoardFormInput = z.input<typeof boardFormSchema>;
 
-export type BoardFormValues = Omit<z.output<typeof boardFormSchema>, "deadline" | "reveal"> & {
+export type BoardFormValues = Omit<z.output<typeof boardFormSchema>, "deadline" | "reveal" | "suggestedAed" | "targetAed"> & {
   deadlineAt: Date;
   revealAt: Date;
+  suggestedAmountFils: number | null;
+  targetAmountFils: number | null;
 };
 
 export type BoardFormError =
@@ -32,6 +38,8 @@ export type BoardFormError =
   | "titleRequired"
   | "titleTooLong"
   | "invalid"
+  | "suggestedAmountRange"
+  | "targetAmountInvalid"
   | ScheduleError;
 
 export type BoardFormResult =
@@ -51,6 +59,9 @@ export function boardFormFromFormData(formData: FormData): BoardFormInput {
     deadline: s("deadline"),
     reveal: s("reveal"),
     surpriseMode: formData.get("surpriseMode") === "on",
+    giftPotEnabled: formData.get("giftPotEnabled") === "on",
+    suggestedAed: s("suggestedAed"),
+    targetAed: s("targetAed"),
   };
 }
 
@@ -75,11 +86,41 @@ export function parseBoardForm(input: BoardFormInput, publishAt: Date = new Date
     const field = e.startsWith("deadline") ? "deadline" : "reveal";
     errors[field] ??= e;
   }
+  // Gift pot amounts: whole dirhams. The suggested share must be a valid contribution.
+  const wholeAed = (v: string) => (/^\d{1,7}$/.test(v) ? Number(v) * 100 : v === "" ? null : NaN);
+  const potOn = input.giftPotEnabled && giftPotAllowed(input.occasion);
+  const suggestedAmountFils = potOn ? wholeAed(input.suggestedAed) : null;
+  const targetAmountFils = potOn ? wholeAed(input.targetAed) : null;
+  if (potOn) {
+    if (
+      suggestedAmountFils === null ||
+      Number.isNaN(suggestedAmountFils) ||
+      suggestedAmountFils < rules.contribution.minFils ||
+      suggestedAmountFils > rules.contribution.maxSingleFils
+    ) {
+      errors.suggestedAed = "suggestedAmountRange";
+    }
+    if (targetAmountFils !== null && (Number.isNaN(targetAmountFils) || targetAmountFils <= 0)) {
+      errors.targetAed = "targetAmountInvalid";
+    }
+  }
   if (!parsed.success || Object.keys(errors).length > 0) return { ok: false, errors };
-  const { deadline: _d, reveal: _r, ...rest } = parsed.data;
+  const { deadline: _d, reveal: _r, suggestedAed: _s, targetAed: _t, ...rest } = parsed.data;
   void _d;
   void _r;
-  return { ok: true, values: { ...rest, deadlineAt: deadlineAt!, revealAt: revealAt! } };
+  void _s;
+  void _t;
+  return {
+    ok: true,
+    values: {
+      ...rest,
+      giftPotEnabled: potOn,
+      suggestedAmountFils,
+      targetAmountFils,
+      deadlineAt: deadlineAt!,
+      revealAt: revealAt!,
+    },
+  };
 }
 
 /** Condolence boards are messages only; the gift pot can't be turned on (brief → Business rules). */

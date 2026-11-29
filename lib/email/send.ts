@@ -5,6 +5,7 @@ import { appUrl } from "@/lib/env";
 import { getEmailProvider } from "@/lib/providers";
 import type { Board } from "@/lib/boards/service";
 import type { Post } from "@/lib/posts/service";
+import { formatAed } from "@/lib/money";
 
 /** Email to a contributor with a link to edit their post from any device. */
 export async function sendPostEditLink(input: { board: Board; post: Post; authorKey: string; locale: "en" | "ar" }) {
@@ -61,5 +62,64 @@ export async function sendRevealEmail(board: Board) {
     });
   } catch (e) {
     console.error("reveal email failed", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Claim a once-only email (unique audit_log_once_key). Returns false if it was already sent. */
+async function claimOnce(action: string, entity: string, entityId: string) {
+  const claimed = await getDb()
+    .insert(t.auditLog)
+    .values({ action, entity, entityId })
+    .onConflictDoNothing()
+    .returning({ id: t.auditLog.id });
+  return claimed.length > 0;
+}
+
+async function contributionWithBoard(contributionId: string) {
+  const [row] = await getDb()
+    .select({ c: t.contributions, board: t.boards })
+    .from(t.contributions)
+    .innerJoin(t.boards, eq(t.boards.id, t.contributions.boardId))
+    .where(eq(t.contributions.id, contributionId));
+  return row ?? null;
+}
+
+/** US-05: emailed receipt after a successful payment (once). */
+export async function sendReceiptEmail(contributionId: string) {
+  const row = await contributionWithBoard(contributionId);
+  if (!row || !(await claimOnce("email.receipt_sent", "contribution", contributionId))) return;
+  const { c, board } = row;
+  try {
+    await getEmailProvider().send({
+      to: c.contributorEmail,
+      template: "receipt",
+      locale: c.locale,
+      data: {
+        title: board.title,
+        amount: formatAed(c.amountFils, c.locale),
+        fee: formatAed(c.feeFils, c.locale),
+        total: formatAed(c.amountFils + c.feeFils, c.locale),
+        url: `${appUrl()}/${c.locale}/b/${board.slug}`,
+      },
+    });
+  } catch (e) {
+    console.error("receipt email failed", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Refund notice when a board is cancelled (once). */
+export async function sendRefundEmail(contributionId: string) {
+  const row = await contributionWithBoard(contributionId);
+  if (!row || !(await claimOnce("email.refund_sent", "contribution", contributionId))) return;
+  const { c, board } = row;
+  try {
+    await getEmailProvider().send({
+      to: c.contributorEmail,
+      template: "refund",
+      locale: c.locale,
+      data: { title: board.title, total: formatAed(c.amountFils + c.feeFils, c.locale), url: `${appUrl()}/${c.locale}` },
+    });
+  } catch (e) {
+    console.error("refund email failed", e instanceof Error ? e.message : e);
   }
 }

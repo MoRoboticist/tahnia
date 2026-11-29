@@ -217,14 +217,27 @@
       "revealBeforeDeadline": "The reveal must be at or after the deadline.",
       "revealTooLate": "The reveal can be at most 90 days after the deadline.",
       "notDraft": "This board is already published.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "suggestedAmountRange": "Enter a whole amount from AED 10 to AED 1,000.",
+      "targetAmountInvalid": "Enter a whole amount in AED, or leave it empty."
     },
     "preview": {
       "label": "Preview",
       "sample1": "You'll be missed! Thanks for everything.",
       "sample1Author": "Omar",
       "sample2": "Wishing you all the best in the next chapter.",
-      "sample2Author": "Layla"
+      "sample2Author": "Layla",
+      "pot": "Group gift · suggested AED {amount} each"
+    },
+    "pot": {
+      "title": "Group gift pot",
+      "hint": "Colleagues can chip in to a gift, in AED. Nobody sees how much others paid.",
+      "locked": "People have already chipped in, so the pot stays on. Cancel the board to refund everyone.",
+      "suggested": "Suggested amount per person (AED)",
+      "suggestedHint": "Preset for everyone; they can change it. From AED 10 to AED 1,000.",
+      "target": "Target (AED, optional)",
+      "targetHint": "Shows a progress bar on the board.",
+      "condolence": "Condolence boards are messages only, so there's no gift pot."
     }
   },
   "manage": {
@@ -382,6 +395,20 @@
       "body": "Your message is on “{title}”. Use this link to edit or delete it from any device until the board closes.",
       "cta": "Edit your message",
       "note": "Anyone with this link can edit your message, so keep it to yourself."
+    },
+    "receipt": {
+      "subject": "Your receipt: {title}",
+      "heading": "Thanks for chipping in!",
+      "body": "You chipped in {amount} to the group gift on “{title}”. Fee: {fee}. Total paid: {total}.",
+      "cta": "Open the board",
+      "note": "Only you and the payment provider see how much you paid. The organiser sees it only if you allowed it."
+    },
+    "refund": {
+      "subject": "Refund: {title}",
+      "heading": "You've been refunded",
+      "body": "The board “{title}” was cancelled, so we've refunded your contribution in full, including the fee: {total}.",
+      "cta": "Visit Tahnia",
+      "note": "Refunds can take a few working days to reach your account."
     }
   },
   "reveal": {
@@ -438,5 +465,16 @@
       "notSignedIn": "Your reset link has expired. Request a new one.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "mockCheckout": {
+    "banner": "Test payment page. No real money moves.",
+    "title": "Pay securely",
+    "amount": "Contribution",
+    "fee": "Fee",
+    "total": "Total",
+    "pay": "Pay",
+    "fail": "Simulate a failed payment",
+    "cancel": "Cancel",
+    "alreadyDone": "This payment has already been completed."
   }
 }

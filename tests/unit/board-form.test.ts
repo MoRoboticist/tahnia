@@ -15,6 +15,9 @@ const valid: BoardFormInput = {
   deadline: "2026-12-04T12:00",
   reveal: "2026-12-05T09:00",
   surpriseMode: true,
+  giftPotEnabled: false,
+  suggestedAed: "",
+  targetAed: "",
 };
 
 describe("UAE time", () => {
@@ -64,6 +67,33 @@ describe("board form", () => {
   it("refuses unknown designs", () => {
     const result = parseBoardForm({ ...valid, designId: "copyrighted-cartoon" }, now);
     expect(result.ok).toBe(false);
+  });
+});
+
+describe("gift pot settings", () => {
+  it("needs a suggested share between AED 10 and AED 1,000 when the pot is on", () => {
+    const on = { ...valid, giftPotEnabled: true };
+    const good = parseBoardForm({ ...on, suggestedAed: "50", targetAed: "1250" }, now);
+    expect(good.ok && good.values.suggestedAmountFils).toBe(5_000);
+    expect(good.ok && good.values.targetAmountFils).toBe(125_000);
+    for (const bad of ["", "5", "1001", "12.5", "abc"]) {
+      const result = parseBoardForm({ ...on, suggestedAed: bad }, now);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.errors.suggestedAed).toBe("suggestedAmountRange");
+    }
+  });
+
+  it("allows no target, but not a zero or negative one", () => {
+    const on = { ...valid, giftPotEnabled: true, suggestedAed: "50" };
+    expect(parseBoardForm({ ...on, targetAed: "" }, now).ok).toBe(true);
+    expect(parseBoardForm({ ...on, targetAed: "0" }, now).ok).toBe(false);
+  });
+
+  it("ignores amounts when the pot is off, and never turns it on for condolence boards", () => {
+    const off = parseBoardForm({ ...valid, suggestedAed: "5" }, now);
+    expect(off.ok && off.values.suggestedAmountFils).toBeNull();
+    const condolence = parseBoardForm({ ...valid, occasion: "condolence", designId: "calm-condolence", giftPotEnabled: true, suggestedAed: "50" }, now);
+    expect(condolence.ok && condolence.values.giftPotEnabled).toBe(false);
   });
 });
 

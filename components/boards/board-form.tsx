@@ -19,6 +19,7 @@ import { uaeLocalToDate } from "@/lib/boards/schedule";
 import { formatDateTime, formatHijri } from "@/lib/format";
 import { isolate } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
+import { giftPotAllowedFor } from "@/lib/gift-pot/rules";
 
 export type BoardFormState = {
   errors?: Partial<Record<string, string>>;
@@ -35,6 +36,9 @@ export type BoardFormDefaults = {
   deadline: string;
   reveal: string;
   surpriseMode: boolean;
+  giftPotEnabled: boolean;
+  suggestedAed: string;
+  targetAed: string;
 };
 
 type Props = {
@@ -43,9 +47,11 @@ type Props = {
   submitLabel: string;
   /** New boards suggest a title from the occasion and name until the organiser types their own. */
   suggestTitle?: boolean;
+  /** Once people have paid, the gift pot can't be switched off. */
+  potLocked?: boolean;
 };
 
-export function BoardForm({ action, defaults, submitLabel, suggestTitle = false }: Props) {
+export function BoardForm({ action, defaults, submitLabel, suggestTitle = false, potLocked = false }: Props) {
   const t = useTranslations("boardForm");
   const tOcc = useTranslations("occasions");
   const tDesign = useTranslations("designs");
@@ -61,6 +67,9 @@ export function BoardForm({ action, defaults, submitLabel, suggestTitle = false 
   const [designTouched, setDesignTouched] = useState(!suggestTitle);
   const [deadline, setDeadline] = useState(defaults.deadline);
   const [reveal, setReveal] = useState(defaults.reveal);
+  const [potOn, setPotOn] = useState(defaults.giftPotEnabled);
+  const [suggested, setSuggested] = useState(defaults.suggestedAed);
+  const potAllowed = giftPotAllowedFor(occasion);
 
   const suggestedTitle = recipientName.trim()
     ? t("titleSuggestion", {
@@ -93,6 +102,7 @@ export function BoardForm({ action, defaults, submitLabel, suggestTitle = false 
         title={shownTitle || t("titlePlaceholder")}
         recipientName={recipientName.trim()}
         deadline={deadlineDate ? formatDateTime(deadlineDate, uiLocale) : null}
+        suggestedAed={potOn && potAllowed ? suggested : null}
       />
       <form
         action={formAction}
@@ -285,6 +295,48 @@ export function BoardForm({ action, defaults, submitLabel, suggestTitle = false 
           </span>
         </label>
 
+        {potAllowed ? (
+          <fieldset className="flex flex-col gap-3 rounded-input bg-white p-3">
+            <legend className="sr-only">{t("pot.title")}</legend>
+            <label className="flex min-h-11 items-start gap-3">
+              <input
+                type="checkbox"
+                name="giftPotEnabled"
+                checked={potOn}
+                disabled={potLocked}
+                onChange={(e) => setPotOn(e.target.checked)}
+                className="mt-1 size-5 shrink-0 accent-coral-700"
+                data-testid="gift-pot-toggle"
+              />
+              <span className="flex flex-col">
+                <span className="font-semibold">{t("pot.title")}</span>
+                <span className="text-sm text-ink-600">{potLocked ? t("pot.locked") : t("pot.hint")}</span>
+              </span>
+            </label>
+            {potLocked && potOn ? <input type="hidden" name="giftPotEnabled" value="on" /> : null}
+            {potOn ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="suggestedAed" label={t("pot.suggested")} hint={t("pot.suggestedHint")} error={err("suggestedAed")}>
+                  <Input
+                    id="suggestedAed"
+                    name="suggestedAed"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    dir="ltr"
+                    value={suggested}
+                    onChange={(e) => setSuggested(e.target.value.replace(/[^0-9]/g, ""))}
+                  />
+                </Field>
+                <Field id="targetAed" label={t("pot.target")} hint={t("pot.targetHint")} error={err("targetAed")}>
+                  <Input id="targetAed" name="targetAed" inputMode="numeric" pattern="[0-9]*" dir="ltr" defaultValue={defaults.targetAed} />
+                </Field>
+              </div>
+            ) : null}
+          </fieldset>
+        ) : (
+          <p className="rounded-input bg-white p-3 text-sm text-ink-600">{t("pot.condolence")}</p>
+        )}
+
         <div className="flex flex-wrap items-center gap-3">
           <SubmitButton pendingLabel={t("saving")} data-testid="board-save">{submitLabel}</SubmitButton>
           {state.saved ? (
@@ -307,11 +359,13 @@ function BoardPreview({
   title,
   recipientName,
   deadline,
+  suggestedAed,
 }: {
   designId: string;
   title: string;
   recipientName: string;
   deadline: string | null;
+  suggestedAed: string | null;
 }) {
   const t = useTranslations("boardForm.preview");
   const tBoard = useTranslations("board");
@@ -337,6 +391,9 @@ function BoardPreview({
             <span className="mt-1 hidden w-fit items-center rounded-full bg-coral-700 px-4 py-1.5 text-sm font-semibold text-white lg:inline-flex">
               {tBoard("addMessage")}
             </span>
+            {suggestedAed !== null ? (
+              <span className="hidden text-sm text-ink-600 lg:block">{t("pot", { amount: suggestedAed || "—" })}</span>
+            ) : null}
           </div>
           {/* Sample messages: wide screens only, to keep the pinned phone preview short. */}
           <div aria-hidden className="hidden grid-cols-2 gap-3 lg:grid">

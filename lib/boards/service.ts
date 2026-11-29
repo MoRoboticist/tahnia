@@ -164,13 +164,24 @@ export async function createBoard(userId: string, values: BoardFormValues): Prom
       deadlineAt: values.deadlineAt,
       revealAt: values.revealAt,
       surpriseMode: values.surpriseMode,
-      // Gift pot arrives in M3; condolence boards can never have one.
-      giftPotEnabled: false,
+      giftPotEnabled: values.giftPotEnabled && giftPotAllowed(values.occasion),
+      suggestedAmountFils: values.suggestedAmountFils,
+      targetAmountFils: values.targetAmountFils,
       status: "draft",
     })
     .returning();
   await audit({ actorId: userId, action: "board.created", entity: "board", entityId: board!.id, after: { title: board!.title, occasion: board!.occasion } });
   return board!;
+}
+
+/** Whether anyone has paid into this board's pot (succeeded or refunded payments). */
+export async function hasPayments(boardId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ id: t.contributions.id })
+    .from(t.contributions)
+    .where(and(eq(t.contributions.boardId, boardId), inArray(t.contributions.status, ["succeeded", "refunded"])))
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function updateBoard(boardId: string, userId: string, values: BoardFormValues) {
@@ -190,7 +201,10 @@ export async function updateBoard(boardId: string, userId: string, values: Board
       deadlineAt: values.deadlineAt,
       revealAt: values.revealAt,
       surpriseMode: values.surpriseMode,
-      giftPotEnabled: board.giftPotEnabled && giftPotAllowed(values.occasion),
+      // Once anyone has paid, the pot stays on (refunds happen only by cancelling the board).
+      giftPotEnabled: (values.giftPotEnabled || (await hasPayments(boardId))) && giftPotAllowed(values.occasion),
+      suggestedAmountFils: values.suggestedAmountFils ?? board.suggestedAmountFils,
+      targetAmountFils: values.giftPotEnabled ? values.targetAmountFils : board.targetAmountFils,
     })
     .where(eq(t.boards.id, boardId))
     .returning();

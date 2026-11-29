@@ -11,7 +11,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { requireUser } from "@/lib/auth/session";
 import { dateToUaeLocal } from "@/lib/boards/schedule";
-import { BoardAccessError, getBoardForOrganiser, listOrganisers } from "@/lib/boards/service";
+import { BoardAccessError, getBoardForOrganiser, hasPayments, listOrganisers } from "@/lib/boards/service";
 import { isEditable } from "@/lib/boards/status";
 import type { Occasion } from "@/lib/boards/designs";
 import {
@@ -60,6 +60,7 @@ export default async function BoardSettingsPage({
         {isEditable(board.status) ? (
           <BoardForm
             action={updateBoardAction.bind(null, locale, board.id)}
+            potLocked={await hasPayments(board.id)}
             submitLabel={tForm("saveChanges")}
             defaults={{
               occasion: board.occasion as Occasion,
@@ -71,6 +72,9 @@ export default async function BoardSettingsPage({
               deadline: board.deadlineAt ? dateToUaeLocal(board.deadlineAt) : "",
               reveal: board.revealAt ? dateToUaeLocal(board.revealAt) : "",
               surpriseMode: board.surpriseMode,
+              giftPotEnabled: board.giftPotEnabled,
+              suggestedAed: board.suggestedAmountFils ? String(board.suggestedAmountFils / 100) : "50",
+              targetAed: board.targetAmountFils ? String(board.targetAmountFils / 100) : "",
             }}
           />
         ) : (
