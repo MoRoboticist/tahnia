@@ -8,7 +8,7 @@ UAE workplaces first. English and Arabic (right-to-left).
 - **Working rules:** [`CLAUDE.md`](CLAUDE.md)
 - **Decisions not covered by the brief:** [`docs/decisions.md`](docs/decisions.md)
 
-Current milestone: **M1, Boards and messages** (no money, no AI).
+Current milestone: **M3, Gift pot with mock providers** (built before M2 by founder decision). No real money moves.
 
 ## Run it locally from scratch
 

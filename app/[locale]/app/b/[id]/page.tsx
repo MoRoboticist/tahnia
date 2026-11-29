@@ -208,7 +208,7 @@ export default async function ManageBoardPage({ params, searchParams }: PageProp
             <p className="text-sm text-ink-600">{tPot("privacy")}</p>
             {board.status === "closed" && !giftOrder ? (
               <Button asChild>
-                <Link href={`/app/b/${board.id}/gift`} data-testid="choose-gift">
+                <Link href={`/app/b/${board.id}/gift`} data-testid="open-gift-chooser">
                   <Gift aria-hidden className="size-4" />
                   {tPot("chooseGift")}
                 </Link>

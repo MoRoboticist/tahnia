@@ -9,7 +9,20 @@ import type { PotSummary } from "@/lib/gift-pot/service";
  * The group gift pot as contributors see it: total collected, how many people
  * chipped in and progress to the target. Never anyone's individual amount.
  */
-export function PotCard({ pot, slug, open, compact = false }: { pot: PotSummary; slug: string; open: boolean; compact?: boolean }) {
+export function PotCard({
+  pot,
+  slug,
+  open,
+  compact = false,
+  showAction = true,
+}: {
+  pot: PotSummary;
+  slug: string;
+  open: boolean;
+  compact?: boolean;
+  /** False on the Chip in page itself, where the form is the action. */
+  showAction?: boolean;
+}) {
   const t = useTranslations("pot");
   const locale = useLocale() as "en" | "ar";
   return (
@@ -49,7 +62,7 @@ export function PotCard({ pot, slug, open, compact = false }: { pot: PotSummary;
         </div>
       ) : null}
       {!compact ? <p className="text-sm text-ink-600">{t("private")}</p> : null}
-      {open ? (
+      {!showAction ? null : open ? (
         <Button asChild variant={compact ? "secondary" : "primary"}>
           <Link href={`/b/${slug}/pay`} data-testid="chip-in">
             {pot.suggestedFils ? t("chipInAmount", { amount: formatAed(pot.suggestedFils, locale) }) : t("chipIn")}

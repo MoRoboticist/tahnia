@@ -48,7 +48,7 @@ export default async function ChipInPage({ params, searchParams }: PageProps<"/[
             {t("cancelled")}
           </p>
         ) : null}
-        <PotCard pot={pot} slug={slug} open={false} compact />
+        <PotCard pot={pot} slug={slug} open compact showAction={false} />
         <Card>
           <ChipInForm action={chipInAction.bind(null, slug)} suggestedFils={board.suggestedAmountFils} />
         </Card>

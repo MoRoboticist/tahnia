@@ -5,7 +5,7 @@ import { safeNextPath } from "@/lib/auth/redirect";
 import { getDb } from "@/lib/db/client";
 
 /**
- * E2E tests only: GET /dev/test-login?email=…&next=… signs in as that email on the
+ * E2E tests only: GET /dev/test-login?email=…&next=…[&age_hours=…] signs in as that email on the
  * plain-Postgres test database. Returns 404 unless test auth is enabled.
  */
 export async function GET(request: NextRequest) {
@@ -20,6 +20,12 @@ export async function GET(request: NextRequest) {
   const rows = await db.execute<{ id: string }>(sql`select id from auth.users where email = ${email}`);
   const id = rows[0]?.id;
   if (!id) return new NextResponse("could not create user", { status: 500 });
+
+  // Optional ?age_hours=N backdates the account (the payout check holds gifts for accounts under 24 hours old).
+  const ageHours = Number(request.nextUrl.searchParams.get("age_hours") ?? 0);
+  if (Number.isFinite(ageHours) && ageHours > 0 && ageHours < 24 * 365) {
+    await db.execute(sql`update public.users set created_at = now() - make_interval(hours => ${Math.floor(ageHours)}) where id = ${id}`);
+  }
 
   const next = safeNextPath(request.nextUrl.searchParams.get("next"));
   const response = NextResponse.redirect(new URL(next, request.url));
