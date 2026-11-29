@@ -193,6 +193,8 @@ export const boards = pgTable(
     publishedAt: timestamp("published_at", { withTimezone: true }),
     /** Secret for the recipient's /r/[token] link, created at publish time. See docs/decisions.md. */
     recipientToken: text("recipient_token"),
+    /** Countries the board link was opened from (ISO codes), for the payout check (brief → US-12). */
+    openedCountries: jsonb("opened_countries").$type<string[]>().notNull().default([]),
     ...timestamps,
   },
   (t) => [
@@ -280,6 +282,9 @@ export const contributions = pgTable(
     currency: currency(),
     provider: text("provider").notNull(),
     providerRef: text("provider_ref"),
+    /** "card" (3.5% fee) or "bank"/"aani" (flat AED 2 fee). */
+    method: text("method").notNull().default("card"),
+    locale: localeEnum("locale").notNull().default("en"),
     status: contributionStatusEnum("status").notNull().default("pending"),
     showAmountToOrganiser: boolean("show_amount_to_organiser").notNull().default(false),
     ...timestamps,
@@ -325,13 +330,21 @@ export const giftOrders = pgTable(
       .notNull()
       .references(() => boards.id, { onDelete: "restrict" }),
     giftOptionId: uuid("gift_option_id").references(() => giftOptions.id, { onDelete: "set null" }),
+    /** Value put on the gift card (the gift's price plus any leftover, by default). */
+    amountFils: integer("amount_fils").notNull().default(0),
+    currency: currency(),
+    payoutHoldReasons: jsonb("payout_hold_reasons").$type<string[]>().notNull().default([]),
     providerRef: text("provider_ref"),
     status: giftOrderStatusEnum("status").notNull().default("pending"),
     delivery: jsonb("delivery").notNull().default({}),
     payoutHold: boolean("payout_hold").notNull().default(false),
     ...timestamps,
   },
-  (t) => [index("gift_orders_board_idx").on(t.boardId)],
+  (t) => [
+    index("gift_orders_board_idx").on(t.boardId),
+    check("gift_orders_currency_check", sql`${t.currency} = 'AED'`),
+    check("gift_orders_amount_check", sql`${t.amountFils} >= 0`),
+  ],
 );
 
 /** Target is either an email address or a person from the people calendar. */
@@ -379,7 +392,7 @@ export const auditLog = pgTable(
     // Once-only side effects (e.g. the reveal email) are claimed by inserting one of these.
     uniqueIndex("audit_log_once_key")
       .on(t.action, t.entityId)
-      .where(sql`${t.action} in ('email.reveal_sent')`),
+      .where(sql`${t.action} in ('email.reveal_sent', 'email.receipt_sent', 'email.refund_sent')`),
   ],
 );
 
@@ -404,4 +417,22 @@ export const aiCalls = pgTable(
     index("ai_calls_board_idx").on(t.boardId),
     index("ai_calls_created_idx").on(t.createdAt),
   ],
+);
+
+/**
+ * Payment and gift provider webhooks: the raw event is saved, and the unique
+ * (provider, event_id) makes each event processed once only (brief → Webhooks).
+ */
+export const webhookEvents = pgTable(
+  "webhook_events",
+  {
+    id: id(),
+    provider: text("provider").notNull(),
+    eventId: text("event_id").notNull(),
+    type: text("type").notNull(),
+    payload: jsonb("payload").notNull(),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("webhook_events_provider_event_key").on(t.provider, t.eventId)],
 );

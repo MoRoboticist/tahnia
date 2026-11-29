@@ -128,6 +128,15 @@ describe.skipIf(!url)("row-level security", () => {
     expect(without2fa).toHaveLength(0);
   });
 
+  it("hides payment webhook events from everyone except platform reviewers", async () => {
+    await sql`insert into webhook_events (provider, event_id, type, payload) values ('mock', ${"evt_" + ids.board}, 'payment.succeeded', '{}')`;
+    await expect(as("anon", {}, (tx) => tx`select id from webhook_events`)).rejects.toThrow(/permission denied/);
+    const organiser = await as("authenticated", user(ids.organiser), (tx) => tx`select id from webhook_events`);
+    expect(organiser).toHaveLength(0);
+    const reviewer = await as("authenticated", { sub: ids.reviewer, app_metadata: { role: "reviewer" }, aal: "aal2" }, (tx) => tx`select id from webhook_events`);
+    expect(reviewer.length).toBeGreaterThan(0);
+  });
+
   it("keeps the audit log append-only", async () => {
     const [entry] = await sql`insert into audit_log (action, entity) values ('test', 'board') returning id`;
     await expect(sql`update audit_log set reason = 'x' where id = ${entry!.id}`).rejects.toThrow(/append-only/);

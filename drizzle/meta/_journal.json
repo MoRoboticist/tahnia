@@ -36,6 +36,13 @@
       "when": 1795944599921,
       "tag": "0004_reveal_email_once",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795990094424,
+      "tag": "0005_gift_pot",
+      "breakpoints": true
     }
   ]
 }
