@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tahnia (تهنئة)
 
-## Getting Started
+Celebrate someone as a group: a shared board of messages, photos, videos and voice notes,
+plus an optional group gift in AED, with AI doing most of the organiser's work.
+UAE workplaces first. English and Arabic (right-to-left).
 
-First, run the development server:
+- **Spec:** [`docs/brief.md`](docs/brief.md). This is the source of truth.
+- **Working rules:** [`CLAUDE.md`](CLAUDE.md)
+- **Decisions not covered by the brief:** [`docs/decisions.md`](docs/decisions.md)
+
+Current milestone: **M0, Foundations.**
+
+## Run it locally from scratch
+
+You need **Node.js 22+** and **pnpm 10** (`corepack enable` gives you the right pnpm).
+
+### 1. Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Create a Supabase project (free plan)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. At [supabase.com](https://supabase.com), create a project. Pick an EU region (for example Frankfurt) and save the database password.
+2. **Project Settings → API:** copy these into `.env.local`:
+   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon` / publishable key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` / secret key → `SUPABASE_SERVICE_ROLE_KEY` (server only, never share it)
+3. **Connect → Session pooler:** copy the connection string into `DATABASE_URL` and put your database password in it.
+4. **Authentication → URL Configuration:**
+   - Site URL: `http://localhost:3000`
+   - Redirect URLs: add `http://localhost:3000/**`
+5. **Authentication → Sign In / Providers → Email:** leave it on. It sends the magic links.
+   Supabase's built-in email only sends a few emails per hour, which is fine for development.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Turn on Google sign-in (optional for a first run)
 
-## Learn More
+1. In [Google Cloud Console](https://console.cloud.google.com), go to **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**.
+2. Under **Authorised redirect URIs**, add the callback URL that Supabase shows under
+   **Authentication → Sign In / Providers → Google** (it looks like `https://<project>.supabase.co/auth/v1/callback`).
+3. Paste the Google client ID and secret into that Supabase Google provider page and enable it.
+   They go into Supabase, not into `.env.local`.
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Create the database and demo data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm db:migrate   # creates the 13 tables, row-level security and policies
+pnpm db:seed      # demo company, admin, organiser, 10 people, 2 boards
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To sign in as the seeded people, first set `SEED_ADMIN_EMAIL` and `SEED_ORGANISER_EMAIL` in
+`.env.local` to inboxes you can read, then run the seed. It's safe to run again.
 
-## Deploy on Vercel
+### 5. Start
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open <http://localhost:3000>. It redirects to `/en` or `/ar`, depending on your browser language.
+Go to **Sign in**, enter your email, open the link **in the same browser**, and you land on **My boards** (`/en/app`).
+
+### Optional services
+
+| Service | What to do | Variable |
+| --- | --- | --- |
+| Sentry | Create a Next.js project and copy its DSN | `SENTRY_DSN` |
+| PostHog (EU cloud) | Create a project and copy the project API key. No events are sent yet. | `NEXT_PUBLIC_POSTHOG_KEY` |
+
+Anthropic, Resend, Inngest and the webhook secrets aren't used until later milestones.
+Payment and gift providers stay on `mock`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Development server on port 3000 |
+| `pnpm build` / `pnpm start` | Production build and server |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | Generates Next.js route types, then runs `tsc` (strict) |
+| `pnpm test` | Vitest unit tests (plus database tests when `TEST_DATABASE_URL` is set) |
+| `pnpm test:e2e` | Playwright tests at 360 px in English and Arabic (starts the dev server if needed) |
+| `pnpm db:generate` | Generates a new SQL migration after you change `lib/db/schema.ts` |
+| `pnpm db:migrate` | Applies migrations in `drizzle/` to `DATABASE_URL` |
+| `pnpm db:seed` | Demo data |
+
+The first time you run Playwright, install its browser with `pnpm exec playwright install chromium`.
+
+### Database tests
+
+`tests/db/rls.test.ts` checks the row-level security policies against real Postgres. To run it,
+use an **empty, throwaway** Postgres database (never your Supabase project):
+
+```bash
+createdb tahnia_test
+psql tahnia_test -f tests/db/supabase-stub.sql   # stand-in for Supabase's auth schema and roles
+DATABASE_URL=postgres://localhost/tahnia_test SEED_AUTH_MODE=sql pnpm db:migrate
+TEST_DATABASE_URL=postgres://localhost/tahnia_test pnpm test
+```
+
+CI runs these on every push.
+
+## How the code is organised
+
+```
+app/[locale]/         pages under /en and /ar (landing, signin, app = My boards)
+app/auth/callback/    Supabase sign-in callback (magic link and Google)
+components/ui/        shadcn/ui components, styled only with design tokens
+components/site/      header and language switch
+i18n/                 next-intl routing (en, ar; dir="rtl" for Arabic)
+messages/             all interface text: en.json, ar.json
+lib/config/rules.ts   every business-rule number from the brief, and nowhere else
+lib/db/               Drizzle schema, client, seed
+lib/providers/        PaymentProvider, GiftProvider, EmailProvider interfaces and mocks
+lib/ai/               Anthropic client and prompts/ (features arrive in M2)
+lib/supabase/         Supabase clients for server components, actions and the proxy
+drizzle/              SQL migrations (0001_security.sql holds row-level security)
+proxy.ts              locale routing, session refresh, /app sign-in guard
+tests/                unit/, db/, e2e/, ai/
+```
+
+### Rules worth knowing before you change anything
+
+- Money is integer **fils** with currency `AED`. Never use floats.
+- Use only design tokens (`bg-coral-700`, `text-ink-600`, `rounded-card` …). The default Tailwind palette is switched off.
+- Use logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`), never left or right.
+- Put every piece of interface text in `messages/en.json` and `messages/ar.json`.
+- The server's database connection bypasses row-level security, so check permissions on the server first.
