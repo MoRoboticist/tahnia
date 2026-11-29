@@ -22,7 +22,26 @@ async function main() {
   }
 }
 
+/** Explain the most common setup mistakes in plain words. Never prints the connection string. */
+function hint(message: string): string | null {
+  if (/password authentication failed|SASL|Tenant or user not found/i.test(message))
+    return "The database password or user in DATABASE_URL is wrong. Copy the Session pooler string again and replace [YOUR-PASSWORD] (including the brackets).";
+  if (/ENOTFOUND|getaddrinfo/i.test(message))
+    return "The host in DATABASE_URL can't be found. Use the Session pooler string (…pooler.supabase.com:5432).";
+  if (/ENETUNREACH|EHOSTUNREACH|ECONNREFUSED|timeout/i.test(message))
+    return "Couldn't reach the database. Use the Session pooler string (port 5432), not the Direct connection.";
+  if (/Invalid URL|invalid connection/i.test(message))
+    return "DATABASE_URL isn't a valid connection string. Passwords with symbols like @ # / ? % break it: reset the password to letters and numbers.";
+  return null;
+}
+
 main().catch((err) => {
+  // Drizzle wraps the driver's error; the useful reason is in `cause`.
+  const cause = err instanceof Error && err.cause instanceof Error ? err.cause : null;
+  const message = cause?.message ?? (err instanceof Error ? err.message : String(err));
   console.error("✗ Migration failed:", err instanceof Error ? err.message : err);
+  if (cause) console.error("  Reason:", cause.message);
+  const advice = hint(message);
+  if (advice) console.error("  What to do:", advice);
   process.exit(1);
 });
