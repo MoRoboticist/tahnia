@@ -27,7 +27,7 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/tahnia_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: package.json
@@ -68,7 +68,7 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/tahnia_e2e
       E2E_TEST_AUTH: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: package.json
