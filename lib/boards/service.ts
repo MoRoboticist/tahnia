@@ -93,6 +93,11 @@ export async function syncBoardStatus(board: Board, now = new Date()): Promise<B
       reason: "schedule",
     });
     current = updated;
+    if (next === "revealed") {
+      // Imported lazily: email → boards would otherwise be a circular import.
+      const { sendRevealEmail } = await import("@/lib/email/send");
+      await sendRevealEmail(current);
+    }
   }
   return current;
 }

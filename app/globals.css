@@ -109,3 +109,20 @@
     }
   }
 }
+
+/* Reveal opening animation (screen 11). Turned off by prefers-reduced-motion above. */
+@keyframes tahnia-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes tahnia-confetti {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(540deg); opacity: 0.6; }
+}
+@keyframes tahnia-fade-out {
+  to { opacity: 0; visibility: hidden; }
+}
+.tahnia-pop { animation: tahnia-pop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.tahnia-confetti-piece { animation: tahnia-confetti 2200ms ease-in both; }
+.tahnia-fade-out { animation: tahnia-fade-out 600ms ease 1600ms forwards; }

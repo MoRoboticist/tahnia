@@ -322,5 +322,37 @@
       "micDenied": "We couldn't use your microphone. Check your browser's permissions.",
       "invalid": "Something went wrong. Please try again."
     }
+  },
+  "emails": {
+    "footer": "Sent by Tahnia, celebrating people together. You received this because someone added you to a board.",
+    "reveal": {
+      "subject": "{organiser} and your colleagues made something for you",
+      "heading": "Something special is waiting for you",
+      "body": "{count, plural, =0 {Your colleagues} one {# person} other {# people}} put together a board for you: “{title}”.",
+      "cta": "Open your board",
+      "note": "This link is just for you. Please don't share it."
+    },
+    "postEditLink": {
+      "subject": "Your message for {name}",
+      "heading": "Thanks for your message!",
+      "body": "Your message is on “{title}”. Use this link to edit or delete it from any device until the board closes.",
+      "cta": "Edit your message",
+      "note": "Anyone with this link can edit your message, so keep it to yourself."
+    }
+  },
+  "reveal": {
+    "comeBackTitle": "Something is waiting for you",
+    "comeBackBody": "Come back on {date}.",
+    "comeBackHijri": "{date}",
+    "openTitle": "For {name}",
+    "openButton": "Open",
+    "from": "{count, plural, =0 {From your colleagues} one {From # person} other {From # people}}",
+    "wall": "Wall",
+    "slideshow": "Slideshow",
+    "prev": "Previous",
+    "next": "Next",
+    "close": "Close slideshow",
+    "position": "{current} of {total}",
+    "empty": "No messages yet."
   }
 }

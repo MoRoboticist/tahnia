@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "audit_log_once_key" ON "audit_log" USING btree ("action","entity_id") WHERE "audit_log"."action" in ('email.reveal_sent');

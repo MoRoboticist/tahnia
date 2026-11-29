@@ -6,6 +6,7 @@ import type { PaymentProvider } from "./payment";
 import { MockEmailProvider } from "./mock/email";
 import { MockGiftProvider } from "./mock/gift";
 import { MockPaymentProvider } from "./mock/payment";
+import { ResendEmailProvider } from "./resend/email";
 
 export type { EmailProvider, GiftProvider, PaymentProvider };
 
@@ -33,7 +34,9 @@ export function getGiftProvider(): GiftProvider {
   }
 }
 
+/** Resend when RESEND_API_KEY is set; otherwise the test outbox (nothing is sent). */
 export function getEmailProvider(): EmailProvider {
-  // Resend is added in M1; until then every environment uses the mock.
+  const key = envValue("RESEND_API_KEY");
+  if (key) return new ResendEmailProvider(key, envValue("EMAIL_FROM"));
   return new MockEmailProvider();
 }

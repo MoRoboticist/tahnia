@@ -375,6 +375,10 @@ export const auditLog = pgTable(
   (t) => [
     index("audit_log_entity_idx").on(t.entity, t.entityId),
     index("audit_log_actor_idx").on(t.actorId),
+    // Once-only side effects (e.g. the reveal email) are claimed by inserting one of these.
+    uniqueIndex("audit_log_once_key")
+      .on(t.action, t.entityId)
+      .where(sql`${t.action} in ('email.reveal_sent')`),
   ],
 );
 
