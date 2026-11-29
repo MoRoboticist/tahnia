@@ -1,0 +1,9 @@
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - unrs-resolver
+  - "@sentry/cli"
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@swc/core"
+  - core-js
